@@ -124,6 +124,18 @@ rango_edad = st.sidebar.slider(
     value=(edad_min, edad_max)
 )
 
+# Filtro por ingresos
+rango_ingresos = st.sidebar.slider(
+    "Rango de ingresos mensuales",
+    min_value=int(df["MonthlyIncome"].min()),
+    max_value=int(df["MonthlyIncome"].max()),
+    value=(
+        int(df["MonthlyIncome"].min()),
+        int(df["MonthlyIncome"].max())
+    ),
+    step=100
+)
+
 # Aplicar filtros
 df_filtrado = df.copy()
 
@@ -139,6 +151,12 @@ if filtro_departamento != "Todos":
 
 df_filtrado = df_filtrado[
     df_filtrado["Age"].between(rango_edad[0], rango_edad[1])
+]
+
+df_filtrado = df_filtrado[
+    df_filtrado["MonthlyIncome"].between(
+        rango_ingresos[0], rango_ingresos[1]
+    )
 ]
 
 st.sidebar.divider()
