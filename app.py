@@ -243,33 +243,30 @@ with tab_visualizaciones:
 
         st.pyplot(fig)
         plt.close(fig)
-
         
-# 3. Distribución de ingresos mensuales
-st.subheader("3. Distribución de los ingresos mensuales")
+        # 3. Distribución de ingresos mensuales
+        st.subheader("3. Distribución de los ingresos mensuales")
 
-ingresos = pd.to_numeric(
-    df_filtrado["MonthlyIncome"],
-    errors="coerce"
-).dropna()
+        ingresos = pd.to_numeric(
+        df_filtrado["MonthlyIncome"],
+        errors="coerce"
+        ).dropna()
 
-fig, ax = plt.subplots(figsize=(8, 4))
+        fig, ax = plt.subplots(figsize=(8, 4))
 
-sns.boxplot(
-    x=ingresos,
-    color="#E75480",
-    ax=ax
-)
+        sns.boxplot(
+        x=ingresos,
+        color="#E75480",
+        ax=ax
+    )
 
-ax.set_title("Distribución de los ingresos mensuales")
-ax.set_xlabel("Ingreso mensual")
-plt.tight_layout()
+    ax.set_title("Distribución de los ingresos mensuales")
+    ax.set_xlabel("Ingreso mensual")
+    plt.tight_layout()
 
-st.pyplot(fig)
-plt.close(fig)
+    st.pyplot(fig)
+    plt.close(fig)
 
-
-        
 
         # 4. Relación entre nivel del cargo e ingreso mensual
         st.subheader("4. Nivel del cargo e ingreso mensual")
