@@ -44,6 +44,8 @@ Estos resultados permiten reconocer patrones relacionados con la rotación labor
 ## Captura del dashboard
 
 [Consultar la aplicación publicada en Streamlit](https://tarea-4---programaci-n-para-el-an-lisis-de-datos-jjw394t4zcjqt.streamlit.app/)
+<img width="1916" height="878" alt="image" src="https://github.com/user-attachments/assets/d5d772b6-0bc0-4d7c-9c06-3723a74fdeb1" />
+
 
 ## Dashboard publicado
 
