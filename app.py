@@ -97,25 +97,6 @@ con la salida de los colaboradores de la organización.
 
 st.divider()
 
-# --------------------------------------------------
-# MÉTRICAS GENERALES
-# --------------------------------------------------
-
-total_empleados = len(df)
-empleados_activos = (df["Attrition"] == "No").sum()
-empleados_salieron = (df["Attrition"] == "Yes").sum()
-porcentaje_rotacion = (empleados_salieron / total_empleados) * 100
-edad_promedio = df["Age"].mean()
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric("Total de empleados", f"{total_empleados:,}")
-col2.metric("Empleados activos", f"{empleados_activos:,}")
-col3.metric("Empleados que salieron", f"{empleados_salieron:,}")
-col4.metric("Rotación laboral", f"{porcentaje_rotacion:.2f}%")
-
-st.caption(f"Edad promedio de los empleados: {edad_promedio:.1f} años")
-
 
 # --------------------------------------------------
 # FILTROS INTERACTIVOS
@@ -170,6 +151,34 @@ df_filtrado = df_filtrado[
 
 st.sidebar.divider()
 st.sidebar.write(f"Registros encontrados: **{len(df_filtrado)}**")
+
+# --------------------------------------------------
+# MÉTRICAS GENERALES
+# --------------------------------------------------
+
+total_empleados = len(df_filtrado)
+
+empleados_activos = (df_filtrado["Attrition"] == "No").sum()
+empleados_salieron = (df_filtrado["Attrition"] == "Yes").sum()
+
+porcentaje_rotacion = (
+    (empleados_salieron / total_empleados) * 100
+    if total_empleados > 0 else 0
+)
+
+edad_promedio = (
+    df_filtrado["Age"].mean()
+    if total_empleados > 0 else 0
+)
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Total de empleados", f"{total_empleados:,}")
+col2.metric("Empleados activos", f"{empleados_activos:,}")
+col3.metric("Empleados que salieron", f"{empleados_salieron:,}")
+col4.metric("Rotación laboral", f"{porcentaje_rotacion:.2f}%")
+
+st.caption(f"Edad promedio de los empleados: {edad_promedio:.1f} años")
 
 
 # --------------------------------------------------
