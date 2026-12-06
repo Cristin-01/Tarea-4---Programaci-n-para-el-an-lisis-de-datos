@@ -15,6 +15,7 @@ st.set_page_config(
     layout="wide"
 )
 
+
 # Estilo visual
 PALETA = {
     "fondo": "#FFFFFF",
@@ -26,60 +27,48 @@ PALETA = {
 }
 
 st.markdown(f"""
-    <style>
-    /* Fondo general */
-    .stApp {{
-        background-color: {PALETA["fondo"]};
-    }}
+<style>
+.stApp {{
+    background-color: {PALETA["fondo"]};
+}}
 
-    /* Barra lateral */
-    [data-testid="stSidebar"] {{
-        background-color: {PALETA["fondo_lateral"]};
-    }}
+[data-testid="stSidebar"] {{
+    background-color: {PALETA["fondo_lateral"]};
+}}
 
-    /* Títulos */
-    h1, h2, h3 {{
-        color: {PALETA["fucsia_oscuro"]};
-    }}
+h1, h2, h3 {{
+    color: {PALETA["fucsia_oscuro"]};
+}}
 
-    /* Pestañas */
-    button[data-baseweb="tab"] {{
-        color: {PALETA["fucsia_oscuro"]};
-    }}
+button[data-baseweb="tab"] {{
+    color: {PALETA["fucsia_oscuro"]};
+}}
 
-    button[data-baseweb="tab"][aria-selected="true"] {{
-        color: {PALETA["fucsia"]};
-        border-bottom-color: {PALETA["fucsia"]};
-    }}
+button[data-baseweb="tab"][aria-selected="true"] {{
+    color: {PALETA["fucsia"]};
+    border-bottom-color: {PALETA["fucsia"]};
+}}
 
-    /* Indicadores numéricos */
-    [data-testid="stMetricValue"] {{
-        color: {PALETA["fucsia_oscuro"]};
-    }}
+[data-testid="stMetricValue"] {{
+    color: {PALETA["fucsia_oscuro"]};
+}}
 
-    /* Bordes de los indicadores */
-    [data-testid="stMetric"] {{
-        background-color: {PALETA["fondo_lateral"]};
-        border: 1px solid {PALETA["rosa_claro"]};
-        padding: 12px;
-        border-radius: 10px;
-    }}
+[data-testid="stMetric"] {{
+    background-color: {PALETA["fondo_lateral"]};
+    border: 1px solid {PALETA["rosa_claro"]};
+    padding: 12px;
+    border-radius: 10px;
+}}
 
-   /* Mensajes y avisos */
-    [data-testid="stAlert"] {
+[data-testid="stAlert"] {{
     background-color: #FFF5F9;
     border: 1px solid #F8BBD0;
     border-left: 5px solid #D81B60;
     border-radius: 10px;
-}
-
-    /* Deslizadores */
-    [data-testid="stSlider"] [data-baseweb="slider"] div {{
-        background-color: {PALETA["fucsia"]};
-    }}
-
-    </style>
+}}
+</style>
 """, unsafe_allow_html=True)
+
 
 # Carga del dataset
 RUTA_DATOS = Path(__file__).parent / "Dataset.csv"
