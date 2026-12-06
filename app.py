@@ -558,7 +558,6 @@ with tab_visualizaciones:
     concentran más retiros de trabajadores.
     """
 )
-)
 
             else:
 
