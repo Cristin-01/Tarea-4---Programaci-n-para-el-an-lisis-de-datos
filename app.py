@@ -40,7 +40,8 @@ def cargar_datos():
     return pd.read_csv(RUTA_DATOS)
 
 df = cargar_datos()
-
+# Limpiar nombres de columnas
+df.columns = df.columns.str.strip()
 # --------------------------------------------------
 # ENCABEZADO DEL DASHBOARD
 # --------------------------------------------------
