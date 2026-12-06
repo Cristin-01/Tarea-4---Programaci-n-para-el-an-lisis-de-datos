@@ -724,6 +724,7 @@ with tab_visualizaciones:
                 )
 
 
+
 # --------------------------------------------------
 # PESTAÑA 3: VALIDACIÓN ESTADÍSTICA
 # --------------------------------------------------
@@ -743,7 +744,6 @@ with tab_validacion:
     """)
 
     # Separar los ingresos según el estado de rotación
-    # utilizando los registros filtrados
     ingresos_no = df_filtrado.loc[
         df_filtrado["Attrition"] == "No", "MonthlyIncome"
     ].dropna()
@@ -755,11 +755,11 @@ with tab_validacion:
     cantidad_no = len(ingresos_no)
     cantidad_si = len(ingresos_si)
 
-    # Calcular los ingresos promedio
+    # Calcular ingresos promedio
     ingreso_activos = ingresos_no.mean() if cantidad_no > 0 else 0
     ingreso_salidas = ingresos_si.mean() if cantidad_si > 0 else 0
 
-    # Mostrar los ingresos de cada grupo
+    # Mostrar ingresos de cada grupo
     st.subheader("¿Cuánto recibían los empleados?")
 
     col1, col2 = st.columns(2)
@@ -834,12 +834,13 @@ with tab_validacion:
         plt.close(fig)
 
     else:
+
         st.warning(
             "Se necesitan empleados de ambos grupos para comparar "
             "sus ingresos. Modifica los filtros seleccionados."
         )
 
-     st.divider()
+    st.divider()
 
     # --------------------------------------------------
     # RESULTADOS DE LA COMPARACIÓN ESTADÍSTICA
@@ -853,6 +854,7 @@ with tab_validacion:
     estadísticamente significativa.
     """)
 
+    # Planteamiento de hipótesis
     st.markdown("#### Planteamiento de hipótesis")
 
     st.write(
@@ -883,16 +885,6 @@ with tab_validacion:
         estadistico_t = resultado_t.statistic
         valor_p = resultado_t.pvalue
 
-        # Realizar la prueba t de Welch
-        resultado_t = stats.ttest_ind(
-            ingresos_no,
-            ingresos_si,
-            equal_var=False
-        )
-
-        estadistico_t = resultado_t.statistic
-        valor_p = resultado_t.pvalue
-
         col1, col2 = st.columns(2)
 
         col1.metric(
@@ -911,51 +903,50 @@ with tab_validacion:
         )
 
         # Interpretación de los resultados
-st.subheader("¿Qué nos dicen estos resultados?")
+        st.subheader("¿Qué nos dicen estos resultados?")
 
-if np.isfinite(valor_p) and np.isfinite(estadistico_t):
+        if np.isfinite(valor_p) and np.isfinite(estadistico_t):
 
-    if valor_p < 0.05:
+            if valor_p < 0.05:
 
-        st.success(
-            f"""
-            **Se rechaza la hipótesis nula (H₀).**
+                st.success(
+                    f"""
+                    **Se rechaza la hipótesis nula (H₀).**
 
-            El valor p ({valor_p:.4e}) es inferior al nivel de
-            significancia de 0.05. Por tanto, existe evidencia
-            estadística suficiente para afirmar que los ingresos
-            mensuales promedio de ambos grupos son diferentes.
-            """
+                    El valor p ({valor_p:.4e}) es inferior al nivel de
+                    significancia de 0.05. Existe evidencia estadística
+                    suficiente para afirmar que los ingresos mensuales
+                    promedio de ambos grupos son diferentes.
+                    """
+                )
+
+            else:
+
+                st.info(
+                    f"""
+                    **No se rechaza la hipótesis nula (H₀).**
+
+                    El valor p ({valor_p:.4e}) es igual o superior al nivel
+                    de significancia de 0.05. No existe evidencia
+                    estadística suficiente para afirmar que los ingresos
+                    mensuales promedio de ambos grupos son diferentes.
+                    """
+                )
+
+        else:
+
+            st.warning(
+                "No fue posible obtener resultados estadísticos válidos "
+                "con los registros seleccionados."
+            )
+
+        st.caption(
+            "El valor p representa la probabilidad de obtener una "
+            "diferencia igual o más extrema que la observada, suponiendo "
+            "que la hipótesis nula es verdadera. Un resultado significativo "
+            "no demuestra causalidad."
         )
 
-    else:
-
-        st.info(
-            f"""
-            **No se rechaza la hipótesis nula (H₀).**
-
-            El valor p ({valor_p:.4e}) es igual o superior al nivel
-            de significancia de 0.05. Por tanto, no existe evidencia
-            estadística suficiente para afirmar que los ingresos
-            mensuales promedio de ambos grupos son diferentes.
-            """
-        )
-
-else:
-
-    st.warning(
-        "No fue posible obtener resultados estadísticos válidos "
-        "con los registros seleccionados."
-    )
-
-st.caption(
-    "El valor p representa la probabilidad de obtener una diferencia "
-    "igual o más extrema que la observada, suponiendo que la hipótesis "
-    "nula es verdadera. Un resultado significativo no demuestra "
-    "causalidad."
-)
-
-       
         st.divider()
 
         # Utilidad para la organización
@@ -1014,6 +1005,7 @@ st.caption(
         "seleccionados en el panel lateral. Se utiliza la prueba "
         "t de Welch con un nivel de significancia de 0.05."
     )
+
 
 
 
