@@ -616,18 +616,23 @@ with tab_visualizaciones:
 )
 
 
+
 # --------------------------------------------------
 # PESTAÑA 3: VALIDACIÓN ESTADÍSTICA
 # --------------------------------------------------
 
 with tab_validacion:
 
-    st.header("Validación estadística")
+    st.header("Comparación de los ingresos mensuales")
 
     st.markdown("""
-    En esta sección se compara el ingreso mensual de los empleados
-    que permanecen en la empresa y aquellos que abandonaron la organización.
-    Para ello se utiliza una prueba t para muestras independientes.
+    En esta sección queremos responder una pregunta:
+    **¿Las personas que abandonaron la empresa recibían
+    salarios diferentes a quienes decidieron quedarse?**
+
+    Para responderla, comparamos los ingresos de los dos grupos
+    y comprobamos si la diferencia encontrada es suficientemente
+    importante como para no considerarla una simple coincidencia.
     """)
 
     # Separar los ingresos según el estado de rotación
@@ -639,7 +644,7 @@ with tab_validacion:
         df["Attrition"] == "Yes", "MonthlyIncome"
     ].dropna()
 
-    # Aplicar prueba t de muestras independientes
+    # Realizar la comparación de los dos grupos
     resultado_t = stats.ttest_ind(
         ingresos_no,
         ingresos_si,
@@ -649,140 +654,134 @@ with tab_validacion:
     estadistico_t = resultado_t.statistic
     valor_p = resultado_t.pvalue
 
-    # Mostrar promedios
+    # Calcular los valores necesarios
+    ingreso_activos = ingresos_no.mean()
+    ingreso_salidas = ingresos_si.mean()
+    diferencia_ingresos = ingreso_activos - ingreso_salidas
+
+    # Mostrar los ingresos de cada grupo
+    st.subheader("¿Cuánto recibían los empleados?")
+
     col1, col2 = st.columns(2)
 
     col1.metric(
-        "Ingreso promedio - Empleados activos",
-        f"${ingresos_no.mean():,.2f}"
+        "Quienes permanecieron",
+        f"${ingreso_activos:,.2f}"
     )
 
     col2.metric(
-        "Ingreso promedio - Empleados que salieron",
-        f"${ingresos_si.mean():,.2f}"
+        "Quienes se retiraron",
+        f"${ingreso_salidas:,.2f}"
+    )
+
+    st.info(
+        f"""
+        **Diferencia entre los dos grupos: ${diferencia_ingresos:,.2f}**
+
+        En otras palabras, quienes permanecieron en la empresa
+        recibían aproximadamente ${diferencia_ingresos:,.2f}
+        más al mes que quienes se retiraron.
+        """
     )
 
     st.divider()
 
-    # Resultados de la prueba
-    st.subheader("Resultados de la prueba t")
+    # Resultados de la comparación
+    st.subheader("¿La diferencia encontrada es importante?")
+
+    st.markdown("""
+    No basta con observar que dos cantidades son diferentes.
+    También necesitamos comprobar si esa diferencia es lo
+    suficientemente clara como para considerar que existe
+    una verdadera diferencia entre los grupos estudiados.
+    """)
 
     col1, col2 = st.columns(2)
 
-    col1.metric("Estadístico t", f"{estadistico_t:.4f}")
-    col2.metric("Valor p", f"{valor_p:.4e}")
+    col1.metric(
+        "Resultado de la comparación",
+        f"{estadistico_t:.4f}"
+    )
 
-    # Interpretación estadística
-    st.subheader("Interpretación")
-
-    if valor_p < 0.05:
-        st.success("""
-        Se rechaza la hipótesis nula. Existe evidencia estadística
-        de una diferencia significativa entre los ingresos mensuales
-        de los empleados que permanecen en la empresa y los que salen.
-        """)
-    else:
-        st.info("""
-        No se rechaza la hipótesis nula. No se encuentra evidencia
-        estadística suficiente para afirmar que existe una diferencia
-        entre los ingresos mensuales de ambos grupos.
-        """)
+    col2.metric(
+        "Valor obtenido en la comprobación",
+        f"{valor_p:.4e}"
+    )
 
     st.caption(
-        "Nivel de significancia utilizado: 0.05. "
-        "La prueba evalúa diferencias entre grupos, no causalidad."
+        "El segundo valor permite comprobar si la diferencia "
+        "encontrada es suficientemente clara. Cuanto más pequeño "
+        "es, mayor es la evidencia de que los grupos presentan "
+        "ingresos diferentes."
     )
 
-# --------------------------------------------------
-# PESTAÑA 4: HALLAZGOS
-# --------------------------------------------------
+    # Interpretación de los resultados
+    st.subheader("¿Qué nos dicen estos resultados?")
 
-with tab_hallazgos:
+    if valor_p < 0.05:
 
-    st.header("Principales hallazgos")
+        st.success(
+            """
+            **La diferencia encontrada cuenta con suficiente respaldo.**
 
-    st.markdown("""
-    A partir del análisis exploratorio del conjunto de datos
-    IBM HR Analytics, se identificaron los siguientes patrones
-    relacionados con la rotación laboral.
-    """)
+            Los resultados muestran que los ingresos mensuales
+            de quienes permanecieron en la empresa son diferentes
+            a los de quienes se retiraron.
 
-    # Cifras generales del dataset
-    total = len(df)
-    salidas = (df["Attrition"] == "Yes").sum()
-    porcentaje_salidas = (salidas / total) * 100
+            La diferencia observada es demasiado marcada para
+            considerarla una simple coincidencia dentro de los
+            datos analizados. Por lo tanto, podemos afirmar que
+            ambos grupos presentan comportamientos salariales
+            diferentes.
+            """
+        )
 
-    # Ingresos promedio por grupo
-    ingreso_activos = df.loc[
-        df["Attrition"] == "No", "MonthlyIncome"
-    ].mean()
+    else:
 
-    ingreso_salidas = df.loc[
-        df["Attrition"] == "Yes", "MonthlyIncome"
-    ].mean()
+        st.info(
+            """
+            **No encontramos suficiente evidencia de una diferencia.**
 
-    # Antigüedad promedio por grupo
-    antiguedad_activos = df.loc[
-        df["Attrition"] == "No", "YearsAtCompany"
-    ].mean()
+            Aunque los salarios de ambos grupos pueden presentar
+            algunas variaciones, los resultados no permiten afirmar
+            con suficiente seguridad que exista una diferencia
+            importante entre ellos.
 
-    antiguedad_salidas = df.loc[
-        df["Attrition"] == "Yes", "YearsAtCompany"
-    ].mean()
-
-    st.subheader("1. Comportamiento de la rotación")
-
-    st.write(
-        f"De los {total:,} empleados analizados, "
-        f"{salidas:,} abandonaron la organización, "
-        f"lo que representa el {porcentaje_salidas:.2f}% "
-        "del total de registros."
-    )
-
-    st.subheader("2. Diferencias en los ingresos")
-
-    st.write(
-        f"Los empleados que permanecen en la empresa presentan "
-        f"un ingreso mensual promedio de ${ingreso_activos:,.2f}, "
-        f"mientras que quienes abandonaron la organización "
-        f"registran un promedio de ${ingreso_salidas:,.2f}."
-    )
-
-    st.subheader("3. Antigüedad en la organización")
-
-    st.write(
-        f"Los empleados activos tienen una antigüedad promedio "
-        f"de {antiguedad_activos:.2f} años, frente a "
-        f"{antiguedad_salidas:.2f} años de quienes salieron."
-    )
-
-    st.subheader("4. Relación entre nivel del cargo e ingresos")
-
-    correlacion = df[
-        ["JobLevel", "MonthlyIncome"]
-    ].corr().iloc[0, 1]
-
-    st.write(
-        f"La correlación entre el nivel del cargo y el ingreso "
-        f"mensual es de {correlacion:.3f}, lo que refleja "
-        "una asociación positiva entre ambas variables."
-    )
+            Por esta razón, sería necesario revisar otros aspectos
+            de los empleados para comprender mejor su comportamiento.
+            """
+        )
 
     st.divider()
 
-    st.subheader("Conclusión general")
+    # Utilidad para la organización
+    st.subheader("¿Por qué es importante este resultado?")
 
-    st.markdown("""
-    Los resultados muestran diferencias entre los empleados que
-    permanecen en la organización y aquellos que la abandonan,
-    especialmente en los ingresos mensuales y la antigüedad laboral.
+    st.markdown(
+        """
+        Este resultado permite identificar que las condiciones
+        salariales merecen atención al estudiar por qué algunos
+        trabajadores deciden abandonar una organización.
 
-    Estos hallazgos permiten identificar características asociadas
-    con la rotación y pueden servir como punto de partida para que
-    la organización profundice en sus estrategias de retención
-    del talento humano.
+        Para la empresa, esta información puede ser un punto
+        de partida para revisar si los salarios son adecuados
+        según las responsabilidades de cada cargo, si existen
+        diferencias entre puestos similares y si los empleados
+        cuentan con oportunidades de crecimiento.
 
-    Es importante aclarar que las asociaciones observadas no
-    demuestran por sí mismas relaciones de causalidad.
-    """)
+        **Es importante tener presente que estos resultados
+        no demuestran que un salario menor sea la razón por
+        la que una persona se retira.** Lo que muestran es
+        que, en los datos analizados, quienes abandonaron
+        la organización recibían menos dinero que quienes
+        permanecieron en ella.
+        """
+    )
+
+    st.caption(
+        "La comparación utiliza un valor de referencia de 0.05. "
+        "Los resultados muestran diferencias entre los grupos, "
+        "pero no permiten establecer por sí solos las razones "
+        "por las que los empleados abandonaron la organización."
+    )
 
