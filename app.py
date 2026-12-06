@@ -75,3 +75,59 @@ col4.metric("Rotación laboral", f"{porcentaje_rotacion:.2f}%")
 
 st.caption(f"Edad promedio de los empleados: {edad_promedio:.1f} años")
 
+
+# --------------------------------------------------
+# FILTROS INTERACTIVOS
+# --------------------------------------------------
+
+st.sidebar.title("Filtros de análisis")
+st.sidebar.markdown("Selecciona los criterios para explorar los datos.")
+
+# Filtro por rotación laboral
+opciones_rotacion = ["Todos"] + sorted(df["Attrition"].dropna().unique().tolist())
+
+filtro_rotacion = st.sidebar.selectbox(
+    "Estado de rotación",
+    opciones_rotacion
+)
+
+# Filtro por departamento
+opciones_departamento = ["Todos"] + sorted(df["Department"].dropna().unique().tolist())
+
+filtro_departamento = st.sidebar.selectbox(
+    "Departamento",
+    opciones_departamento
+)
+
+# Filtro por edad
+edad_min = int(df["Age"].min())
+edad_max = int(df["Age"].max())
+
+rango_edad = st.sidebar.slider(
+    "Rango de edad",
+    min_value=edad_min,
+    max_value=edad_max,
+    value=(edad_min, edad_max)
+)
+
+# Aplicar filtros
+df_filtrado = df.copy()
+
+if filtro_rotacion != "Todos":
+    df_filtrado = df_filtrado[
+        df_filtrado["Attrition"] == filtro_rotacion
+    ]
+
+if filtro_departamento != "Todos":
+    df_filtrado = df_filtrado[
+        df_filtrado["Department"] == filtro_departamento
+    ]
+
+df_filtrado = df_filtrado[
+    df_filtrado["Age"].between(rango_edad[0], rango_edad[1])
+]
+
+st.sidebar.divider()
+st.sidebar.write(f"Registros encontrados: **{len(df_filtrado)}**")
+
+
