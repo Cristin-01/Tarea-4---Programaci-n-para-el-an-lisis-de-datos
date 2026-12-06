@@ -197,33 +197,38 @@ with tab_exploracion:
     """)
 
     # Dimensiones de los datos
-    col1, col2, col3 = st.columns(3)
+   
+# Métricas principales según los filtros seleccionados
+col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Registros", f"{len(df_filtrado):,}")
-    col2.metric("Variables", f"{df_filtrado.shape[1]}")
+col1.metric(
+    "Registros encontrados",
+    f"{len(df_filtrado):,}"
+)
+
+col2.metric(
+    "Variables",
+    f"{df_filtrado.shape[1]}"
+)
+
+if not df_filtrado.empty:
+
+    ingreso_medio = df_filtrado["MonthlyIncome"].mean()
+    desviacion_ingresos = df_filtrado["MonthlyIncome"].std()
+
     col3.metric(
-        "Departamentos",
-        f"{df_filtrado['Department'].nunique()}"
-        if not df_filtrado.empty else "0"
+        "Ingreso mensual medio",
+        f"${ingreso_medio:,.2f}"
     )
 
-    st.subheader("Vista previa del dataset")
-
-    st.dataframe(
-        df_filtrado.head(20),
-        use_container_width=True
+    col4.metric(
+        "Variación de los ingresos",
+        f"${desviacion_ingresos:,.2f}"
     )
 
-    st.subheader("Estadísticas descriptivas")
-
-    columnas_numericas = df_filtrado.select_dtypes(
-        include="number"
-    ).columns
-
-    st.dataframe(
-        df_filtrado[columnas_numericas].describe().round(2),
-        use_container_width=True
-    )
+else:
+    col3.metric("Ingreso mensual medio", "Sin datos")
+    col4.metric("Variación de los ingresos", "Sin datos")
 
 
 # --------------------------------------------------
