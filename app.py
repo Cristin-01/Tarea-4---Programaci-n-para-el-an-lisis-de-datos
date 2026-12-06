@@ -1009,47 +1009,51 @@ with tab_hallazgos:
         st.pyplot(fig)
         plt.close(fig)
 
-        # Gráfico 2: ingresos promedio
-        st.markdown("#### Ingreso mensual promedio según permanencia")
-
-        ingresos_por_grupo = (
-            df_filtrado.groupby("Attrition")["MonthlyIncome"]
-            .mean()
-            .reindex(["No", "Yes"])
+        
+        # Gráfico 2: permanencia y salida por departamento
+        st.markdown(
+            "#### Permanencia y salida de empleados por departamento"
         )
 
-        ingresos_por_grupo = ingresos_por_grupo.dropna()
+        rotacion_departamento = (
+            df_filtrado.groupby(["Department", "Attrition"])
+            .size()
+            .unstack(fill_value=0)
+            .reindex(columns=["No", "Yes"], fill_value=0)
+        )
 
-        if not ingresos_por_grupo.empty:
-
-            etiquetas = {
-                "No": "Permanecen",
+        rotacion_departamento = rotacion_departamento.rename(
+            columns={
+                "No": "Permanecieron",
                 "Yes": "Salieron"
             }
+        )
 
-            fig, ax = plt.subplots(figsize=(8, 4))
+        if not rotacion_departamento.empty:
 
-            barras = ax.bar(
-                [etiquetas[x] for x in ingresos_por_grupo.index],
-                ingresos_por_grupo.values,
-                color=[PALETA["rosa_medio"], PALETA["fucsia"]][
-                    :len(ingresos_por_grupo)
-                ]
+            fig, ax = plt.subplots(figsize=(9, 5))
+
+            rotacion_departamento.plot(
+                kind="bar",
+                ax=ax,
+                color=[
+                    PALETA["rosa_medio"],
+                    PALETA["fucsia"]
+                ],
+                width=0.7
             )
 
-            ax.set_title("Ingreso mensual promedio por situación laboral")
-            ax.set_ylabel("Ingreso mensual promedio")
-            ax.set_xlabel("Situación laboral")
-
-            ax.yaxis.set_major_formatter(
-                plt.FuncFormatter(lambda x, _: f"${x:,.0f}")
+            ax.set_title(
+                "Situación laboral de los empleados por departamento"
+            )
+            ax.set_xlabel("Departamento")
+            ax.set_ylabel("Cantidad de empleados")
+            ax.set_xticklabels(
+                rotacion_departamento.index,
+                rotation=0
             )
 
-            ax.bar_label(
-                barras,
-                labels=[f"${v:,.0f}" for v in ingresos_por_grupo.values],
-                padding=3
-            )
+            ax.legend(title="Situación laboral")
 
             sns.despine()
             plt.tight_layout()
@@ -1057,43 +1061,7 @@ with tab_hallazgos:
             st.pyplot(fig)
             plt.close(fig)
 
-        # Interpretación dinámica de ingresos
-        if len(ingresos_por_grupo) == 2:
-
-            ingreso_activos = ingresos_por_grupo["No"]
-            ingreso_salidas = ingresos_por_grupo["Yes"]
-
-            if ingreso_activos > ingreso_salidas:
-                interpretacion_ingresos = (
-                    "En los registros analizados, los empleados que "
-                    "permanecen presentan un ingreso mensual promedio "
-                    "superior al de quienes salieron."
-                )
-            elif ingreso_activos < ingreso_salidas:
-                interpretacion_ingresos = (
-                    "En los registros analizados, los empleados que "
-                    "salieron presentan un ingreso mensual promedio "
-                    "superior al de quienes permanecen."
-                )
-            else:
-                interpretacion_ingresos = (
-                    "En los registros analizados, ambos grupos presentan "
-                    "el mismo ingreso mensual promedio."
-                )
-
-        elif len(ingresos_por_grupo) == 1:
-            grupo = ingresos_por_grupo.index[0]
-            interpretacion_ingresos = (
-                "Solo hay registros de uno de los dos grupos de situación "
-                "laboral, por lo que no es posible realizar una comparación "
-                "entre sus ingresos."
-            )
-        else:
-            interpretacion_ingresos = (
-                "No hay información suficiente para comparar los ingresos "
-                "mensuales de los grupos."
-            )
-
+    
         # Interpretación dinámica de permanencia
         if empleados_salieron > empleados_activos:
             interpretacion_rotacion = (
@@ -1111,6 +1079,26 @@ with tab_hallazgos:
                 "que permanecen y que salieron."
             )
 
+        # Identificar el departamento con mayor cantidad de salidas
+        salidas_departamento = rotacion_departamento["Salieron"]
+
+        if salidas_departamento.sum() > 0:
+
+            departamento_mas_salidas = salidas_departamento.idxmax()
+            cantidad_mayor_salidas = salidas_departamento.max()
+
+            interpretacion_departamento = (
+                f"El departamento con mayor cantidad de salidas es "
+                f"{departamento_mas_salidas}, con "
+                f"{cantidad_mayor_salidas} empleados."
+            )
+
+        else:
+            interpretacion_departamento = (
+                "No se registran salidas de empleados en los departamentos "
+                "incluidos en los filtros."
+            )
+
         st.markdown("**Interpretación de los resultados:**")
 
         st.markdown(
@@ -1118,8 +1106,15 @@ with tab_hallazgos:
         )
 
         st.markdown(
-            f"- {interpretacion_ingresos}"
+            f"- {interpretacion_departamento}"
         )
+
+
+
+
+
+        
+   
 
     else:
         st.warning(
