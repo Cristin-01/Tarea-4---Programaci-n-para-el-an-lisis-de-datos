@@ -491,6 +491,7 @@ with tab_visualizaciones:
 
         st.divider()
 
+        
         # --------------------------------------------------
         # 5. ROTACIÓN LABORAL POR DEPARTAMENTO
         # --------------------------------------------------
@@ -533,32 +534,34 @@ with tab_visualizaciones:
                 ["Department"]
                 .value_counts()
             )
-        if not salidas_departamento.empty:
 
-            departamento_mas_salidas = salidas_departamento.idxmax()
-           b numero_salidas = salidas_departamento.max()
+            if not salidas_departamento.empty:
+
+                departamento_mas_salidas = salidas_departamento.idxmax()
+                numero_salidas = salidas_departamento.max()
 
                 st.markdown(
-                 f"""
-                **¿Qué podemos entender de este gráfico?**
+                    f"""
+                    **¿Qué podemos entender de este gráfico?**
 
-                    Este gráfico compara la cantidad de empleados que permanecen
-                    en la empresa con aquellos que se retiraron, según el departamento.
+                    Este gráfico compara la cantidad de empleados que
+                    permanecen en la empresa con aquellos que se retiraron,
+                    según el departamento.
 
                     En el grupo seleccionado, **{departamento_mas_salidas}**
                     es el departamento que presenta más salidas, con
                     **{numero_salidas} empleados**.
 
-                    Esta información permite identificar en qué áreas se
-                concentran más retiros de trabajadores.
+                    Esta información permite identificar en qué áreas
+                    se concentran más retiros de trabajadores.
                     """
-        )
-    
+                )
+
             else:
 
                 st.markdown(
                     """
-                    **¿Qué nos dice este gráfico?**
+                    **¿Qué podemos entender de este gráfico?**
 
                     En el grupo seleccionado no se registran salidas
                     de empleados. Por eso, podemos observar únicamente
@@ -603,13 +606,13 @@ with tab_visualizaciones:
                 linecolor="white",
                 annot_kws={"size": 6},
                 cbar_kws={
-                    "label": "Correlación",
+                    "label": "Relación entre variables",
                     "shrink": 0.7
                 },
                 ax=ax
             )
 
-            ax.set_title("Matriz de correlación")
+            ax.set_title("Relación entre características de los empleados")
             ax.tick_params(axis="x", labelsize=6, rotation=45)
             ax.tick_params(axis="y", labelsize=6)
 
@@ -632,34 +635,28 @@ with tab_visualizaciones:
                     variable_1, variable_2
                 ]
 
-                tipo_relacion = (
-                    "positiva" if valor_correlacion > 0 else "negativa"
-                )
-
                 st.markdown(
-    f"""
-    **¿Qué podemos entender de este gráfico?**
+                    f"""
+                    **¿Qué podemos entender de este gráfico?**
 
-    Este cuadro funciona como un mapa de colores que nos
-    ayuda a descubrir qué características de los empleados
-    suelen cambiar juntas.
+                    Este cuadro funciona como un mapa de colores que
+                    nos ayuda a descubrir qué características de los
+                    empleados suelen cambiar juntas.
 
-    Los números cercanos a **1** indican que dos características
-    suelen aumentar juntas. Los números cercanos a **-1**
-    indican que cuando una aumenta, la otra suele disminuir.
-    Cuando el número está cerca de **0**, significa que no
-    se observa una tendencia clara entre ellas.
+                    Los números cercanos a **1** indican que dos
+                    características suelen aumentar juntas. Los números
+                    cercanos a **-1** indican que cuando una aumenta,
+                    la otra suele disminuir. Cuando el número está cerca
+                    de **0**, no se observa una tendencia lineal clara.
 
-    En nuestro análisis, las características que muestran
-    la mayor relación son **{variable_1}** y **{variable_2}**,
-    con un valor de **{valor_correlacion:.3f}**.
+                    En nuestro análisis, las características que muestran
+                    la mayor relación son **{variable_1}** y **{variable_2}**,
+                    con un valor de **{valor_correlacion:.3f}**.
 
-    En otras palabras, este mapa nos ayuda a descubrir
-    qué características de los trabajadores parecen estar
-    relacionadas entre sí. Esto no significa que una
-    necesariamente sea la causa de la otra.
-    """
-)
+                    Esto no significa que una característica sea
+                    necesariamente la causa de la otra.
+                    """
+                )
 
 
 
