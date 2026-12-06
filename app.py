@@ -907,6 +907,16 @@ with tab_validacion:
 
 
 
+with tab_hallazgos:
+
+    st.header("Hallazgos del análisis")
+
+    st.markdown("""
+    En esta sección se presentan los principales resultados del análisis
+    de rotación laboral. Las cifras, las visualizaciones y las
+    interpretaciones se actualizan según los filtros seleccionados.
+    """)
+
     # --------------------------------------------------
     # CÁLCULO DE RESULTADOS SEGÚN LOS FILTROS
     # --------------------------------------------------
