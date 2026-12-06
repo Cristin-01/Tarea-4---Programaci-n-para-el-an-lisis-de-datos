@@ -311,6 +311,9 @@ with tab_visualizaciones:
                 de trabajadores dentro del grupo analizado.
                 """
             )
+            
+
+        
 
         st.divider()
 
@@ -345,24 +348,27 @@ with tab_visualizaciones:
             plt.close(fig)
 
             if not ingresos.empty:
-
                 st.markdown(
                     f"""
-                    **¿Qué nos dice este gráfico?**
+                      **¿Qué podemos entender de este gráfico?**
 
-                    Aquí podemos observar cómo varían los salarios
-                    de los empleados. La caja representa la parte
-                    central de los ingresos y los puntos alejados
-                    muestran valores que son poco comunes frente
-                    al resto.
+                     Este gráfico nos permite conocer cómo son los salarios
+                     de los trabajadores. La caja muestra dónde se encuentra
+                      la mayor parte de los sueldos, mientras que los puntos
+                     que aparecen muy alejados representan salarios que son
+                     bastante diferentes de los demás.
 
-                    En el grupo seleccionado, el ingreso promedio
-                    es de **${ingresos.mean():,.2f}** y la mediana
-                    es de **${ingresos.median():,.2f}**.
-                    Esto permite conocer cómo se comportan los salarios
-                    y si existen diferencias importantes entre ellos.
+                    En el grupo que estamos observando, el sueldo habitual
+                    se encuentra alrededor de **${ingresos.median():,.2f}**,
+                    y si sumamos todos los salarios y repartimos ese valor
+                    por igual entre los trabajadores, a cada uno le
+                    corresponderían **${ingresos.mean():,.2f}**.
+
+                      Así podemos tener una idea de cuánto ganan los empleados
+                    y qué tan diferentes pueden ser sus salarios.
                     """
                 )
+
 
         # --------------------------------------------------
         # 4. NIVEL DEL CARGO E INGRESO MENSUAL
@@ -478,20 +484,28 @@ with tab_visualizaciones:
                 numero_salidas = salidas_departamento.max()
 
                 st.markdown(
-                    f"""
-                    **¿Qué nos dice este gráfico?**
+    f"""
+    **¿Qué podemos entender de este gráfico?**
 
-                    Aquí comparamos cuántos empleados siguen trabajando
-                    y cuántos se han ido en cada departamento.
+    Cada puntico representa a una persona que trabaja
+    en la empresa. En la parte de abajo vemos el nivel
+    de su cargo y en el lado izquierdo vemos cuánto
+    gana al mes.
 
-                    En el grupo seleccionado, **{departamento_mas_salidas}**
-                    registra la mayor cantidad de salidas, con
-                    {numero_salidas} empleados. Esto permite reconocer
-                    en qué áreas podría ser importante investigar
-                    las posibles razones por las que los trabajadores
-                    deciden retirarse.
-                    """
-                )
+    Al mirar los puntos podemos descubrir si las personas
+    que tienen cargos de mayor nivel también suelen recibir
+    salarios más altos.
+
+    En este grupo encontramos que el valor calculado es
+    **{correlacion_cargo:.3f}**. Esto nos indica que,
+    en general, cuando aumenta el nivel del cargo,
+    también tienden a aumentar los ingresos.
+
+    Esto no significa que todas las personas con el mismo
+    cargo ganen exactamente lo mismo, sino que existe
+    una tendencia general.
+    """
+)
 
             else:
 
@@ -576,24 +590,29 @@ with tab_visualizaciones:
                 )
 
                 st.markdown(
-                    f"""
-                    **¿Qué nos dice este gráfico?**
+    f"""
+    **¿Qué podemos entender de este gráfico?**
 
-                    Este mapa utiliza colores para mostrarnos qué
-                    variables se relacionan entre sí. Los valores
-                    cercanos a **1** indican una relación positiva
-                    fuerte; los cercanos a **-1**, una relación
-                    negativa fuerte; y los cercanos a **0**, una
-                    relación débil.
+    Este cuadro funciona como un mapa de colores que nos
+    ayuda a descubrir qué características de los empleados
+    suelen cambiar juntas.
 
-                    En los datos seleccionados, la relación más
-                    fuerte aparece entre **{variable_1}** y
-                    **{variable_2}**, con un valor de
-                    **{valor_correlacion:.3f}**. Esto significa que
-                    ambas variables presentan una asociación
-                    {tipo_relacion}.
-                    """
-                )
+    Los números cercanos a **1** indican que dos características
+    suelen aumentar juntas. Los números cercanos a **-1**
+    indican que cuando una aumenta, la otra suele disminuir.
+    Cuando el número está cerca de **0**, significa que no
+    se observa una tendencia clara entre ellas.
+
+    En nuestro análisis, las características que muestran
+    la mayor relación son **{variable_1}** y **{variable_2}**,
+    con un valor de **{valor_correlacion:.3f}**.
+
+    En otras palabras, este mapa nos ayuda a descubrir
+    qué características de los trabajadores parecen estar
+    relacionadas entre sí. Esto no significa que una
+    necesariamente sea la causa de la otra.
+    """
+)
 
 
 # --------------------------------------------------
