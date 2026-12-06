@@ -44,7 +44,7 @@ df = cargar_datos()
 df.columns = df.columns.str.strip()
 # Verificar nombres de las columnas
 st.write("Columnas disponibles en el dataset:")
-st.write([repr(col) for col in df.columns])
+st.write([repr(col) for col in df.columns.tolist()])
 # --------------------------------------------------
 # ENCABEZADO DEL DASHBOARD
 # --------------------------------------------------
