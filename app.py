@@ -40,3 +40,38 @@ def cargar_datos():
     return pd.read_csv(RUTA_DATOS)
 
 df = cargar_datos()
+
+# --------------------------------------------------
+# ENCABEZADO DEL DASHBOARD
+# --------------------------------------------------
+
+st.title("Análisis de rotación laboral")
+st.markdown("""
+Este dashboard presenta un análisis de la rotación de empleados
+a partir del conjunto de datos IBM HR Analytics.
+
+El propósito es identificar características y patrones asociados
+con la salida de los colaboradores de la organización.
+""")
+
+st.divider()
+
+# --------------------------------------------------
+# MÉTRICAS GENERALES
+# --------------------------------------------------
+
+total_empleados = len(df)
+empleados_activos = (df["Attrition"] == "No").sum()
+empleados_salieron = (df["Attrition"] == "Yes").sum()
+porcentaje_rotacion = (empleados_salieron / total_empleados) * 100
+edad_promedio = df["Age"].mean()
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Total de empleados", f"{total_empleados:,}")
+col2.metric("Empleados activos", f"{empleados_activos:,}")
+col3.metric("Empleados que salieron", f"{empleados_salieron:,}")
+col4.metric("Rotación laboral", f"{porcentaje_rotacion:.2f}%")
+
+st.caption(f"Edad promedio de los empleados: {edad_promedio:.1f} años")
+
