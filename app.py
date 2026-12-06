@@ -16,19 +16,67 @@ st.set_page_config(
 )
 
 # Estilo visual
-st.markdown("""
+PALETA = {
+    "fondo": "#FFFFFF",
+    "fondo_lateral": "#FFF5F9",
+    "rosa_claro": "#F8BBD0",
+    "rosa_medio": "#EC407A",
+    "fucsia": "#D81B60",
+    "fucsia_oscuro": "#880E4F"
+}
+
+st.markdown(f"""
     <style>
-    .stApp {
-        background-color: #FFFFFF;
-    }
+    /* Fondo general */
+    .stApp {{
+        background-color: {PALETA["fondo"]};
+    }}
 
-    [data-testid="stSidebar"] {
-        background-color: #FFF7FA;
-    }
+    /* Barra lateral */
+    [data-testid="stSidebar"] {{
+        background-color: {PALETA["fondo_lateral"]};
+    }}
 
-    h1, h2, h3 {
-        color: #80163F;
-    }
+    /* Títulos */
+    h1, h2, h3 {{
+        color: {PALETA["fucsia_oscuro"]};
+    }}
+
+    /* Pestañas */
+    button[data-baseweb="tab"] {{
+        color: {PALETA["fucsia_oscuro"]};
+    }}
+
+    button[data-baseweb="tab"][aria-selected="true"] {{
+        color: {PALETA["fucsia"]};
+        border-bottom-color: {PALETA["fucsia"]};
+    }}
+
+    /* Indicadores numéricos */
+    [data-testid="stMetricValue"] {{
+        color: {PALETA["fucsia_oscuro"]};
+    }}
+
+    /* Bordes de los indicadores */
+    [data-testid="stMetric"] {{
+        background-color: {PALETA["fondo_lateral"]};
+        border: 1px solid {PALETA["rosa_claro"]};
+        padding: 12px;
+        border-radius: 10px;
+    }}
+
+   /* Mensajes y avisos */
+    [data-testid="stAlert"] {
+    background-color: #FFF5F9;
+    border: 1px solid #F8BBD0;
+    border-left: 5px solid #D81B60;
+    border-radius: 10px;
+}
+
+    /* Deslizadores */
+    [data-testid="stSlider"] [data-baseweb="slider"] div {{
+        background-color: {PALETA["fucsia"]};
+    }}
 
     </style>
 """, unsafe_allow_html=True)
@@ -229,7 +277,7 @@ with tab_visualizaciones:
                 data=df_filtrado,
                 x="Department",
                 order=conteo_departamentos.index,
-                color="#E75480",
+                color=PALETA["rosa_medio"],
                 ax=ax
             )
 
@@ -270,8 +318,8 @@ with tab_visualizaciones:
             conteo = df_filtrado["Attrition"].value_counts()
 
             colores = {
-                "No": "#F7A1C4",
-                "Yes": "#B83280"
+                "No": PALETA["rosa_claro"],
+                "Yes": PALETA["fucsia"]
             }
 
             fig, ax = plt.subplots(figsize=(5, 3))
@@ -337,7 +385,7 @@ with tab_visualizaciones:
 
             sns.boxplot(
                 x=ingresos,
-                color="#E75480",
+                color=PALETA["rosa_medio"],
                 ax=ax
             )
 
@@ -385,7 +433,7 @@ with tab_visualizaciones:
                 data=df_filtrado,
                 x="JobLevel",
                 y="MonthlyIncome",
-                color="#D94683",
+                color=PALETA["fucsia"],
                 alpha=0.6,
                 s=35,
                 ax=ax
@@ -454,8 +502,8 @@ with tab_visualizaciones:
                 hue="Attrition",
                 hue_order=["No", "Yes"],
                 palette={
-                    "No": "#F7A1C4",
-                    "Yes": "#B83280"
+                    "No": PALETA["rosa_claro"],
+                    "Yes": PALETA["fucsia"]
                 },
                 ax=ax
             )
