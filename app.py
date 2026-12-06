@@ -852,6 +852,23 @@ with tab_validacion:
     También necesitamos comprobar si esa diferencia es
     estadísticamente significativa.
     """)
+    st.markdown("#### Planteamiento de hipótesis")
+
+st.write(
+    "**Hipótesis nula (H₀):** Los ingresos mensuales promedio "
+    "de los empleados que permanecieron y de quienes se retiraron "
+    "son iguales."
+)
+
+st.write(
+    "**Hipótesis alternativa (H₁):** Los ingresos mensuales promedio "
+    "de ambos grupos son diferentes."
+)
+
+st.caption(
+    "Nivel de significancia: α = 0.05. "
+    "Se utiliza una prueba bilateral para comparar los promedios."
+)
 
     if cantidad_no >= 2 and cantidad_si >= 2:
 
@@ -883,42 +900,51 @@ with tab_validacion:
         )
 
         # Interpretación de los resultados
-        st.subheader("¿Qué nos dicen estos resultados?")
+st.subheader("¿Qué nos dicen estos resultados?")
 
-        if valor_p < 0.05:
+if np.isfinite(valor_p) and np.isfinite(estadistico_t):
 
-            st.success(
-                """
-                **Se encontró evidencia estadística de una diferencia.**
+    if valor_p < 0.05:
 
-                Los resultados muestran que los ingresos mensuales
-                promedio de quienes permanecieron en la empresa
-                son diferentes a los de quienes se retiraron.
+        st.success(
+            f"""
+            **Se rechaza la hipótesis nula (H₀).**
 
-                La diferencia observada cuenta con suficiente
-                evidencia estadística para considerar que los
-                promedios de ambos grupos no son iguales.
-                """
-            )
-
-        else:
-
-            st.info(
-                """
-                **No se encontró suficiente evidencia estadística de una diferencia.**
-
-                Aunque los ingresos de ambos grupos pueden presentar
-                variaciones, los resultados no permiten afirmar
-                que sus ingresos mensuales promedio sean diferentes.
-                """
-            )
-
-        st.caption(
-            "La prueba utiliza un nivel de significancia del 5 %. "
-            "Un resultado significativo no demuestra que el salario "
-            "sea la causa de la salida de los empleados."
+            El valor p ({valor_p:.4e}) es inferior al nivel de
+            significancia de 0.05. Por tanto, existe evidencia
+            estadística suficiente para afirmar que los ingresos
+            mensuales promedio de ambos grupos son diferentes.
+            """
         )
 
+    else:
+
+        st.info(
+            f"""
+            **No se rechaza la hipótesis nula (H₀).**
+
+            El valor p ({valor_p:.4e}) es igual o superior al nivel
+            de significancia de 0.05. Por tanto, no existe evidencia
+            estadística suficiente para afirmar que los ingresos
+            mensuales promedio de ambos grupos son diferentes.
+            """
+        )
+
+else:
+
+    st.warning(
+        "No fue posible obtener resultados estadísticos válidos "
+        "con los registros seleccionados."
+    )
+
+st.caption(
+    "El valor p representa la probabilidad de obtener una diferencia "
+    "igual o más extrema que la observada, suponiendo que la hipótesis "
+    "nula es verdadera. Un resultado significativo no demuestra "
+    "causalidad."
+)
+
+       
         st.divider()
 
         # Utilidad para la organización
