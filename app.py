@@ -8,13 +8,21 @@ import streamlit as st
 import numpy as np
 from scipy import stats
 
-# Configuración general de la aplicación
-st.set_page_config(
-    st.title("Análisis de rotación laboral – IBM HR Analytics Employee Attrition & Performance")
-    page_icon="📊",
-    layout="wide"
-)
+# --------------------------------------------------
+# ENCABEZADO DEL DASHBOARD
+# --------------------------------------------------
 
+st.title("Análisis de rotación laboral – IBM HR Analytics Employee Attrition & Performance")
+
+st.markdown("""
+Este dashboard presenta un análisis de la rotación de empleados
+a partir del conjunto de datos IBM HR Analytics.
+
+El propósito es identificar características y patrones asociados
+con la salida de los colaboradores de la organización.
+""")
+
+st.divider()
 
 # Estilo visual
 PALETA = {
