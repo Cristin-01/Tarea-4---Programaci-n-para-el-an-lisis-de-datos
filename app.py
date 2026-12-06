@@ -91,22 +91,6 @@ df.columns = df.columns.str.strip()
 
 
 # --------------------------------------------------
-# ENCABEZADO DEL DASHBOARD
-# --------------------------------------------------
-
-st.title("Análisis de rotación laboral")
-st.markdown("""
-Este dashboard presenta un análisis de la rotación de empleados
-a partir del conjunto de datos IBM HR Analytics.
-
-El propósito es identificar características y patrones asociados
-con la salida de los colaboradores de la organización.
-""")
-
-st.divider()
-
-
-# --------------------------------------------------
 # FILTROS INTERACTIVOS
 # --------------------------------------------------
 
