@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 import streamlit as st
+import numpy as np
 from scipy import stats
 
 # Configuración general de la aplicación
