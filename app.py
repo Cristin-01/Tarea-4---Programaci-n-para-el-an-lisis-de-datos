@@ -44,16 +44,6 @@ df = cargar_datos()
 df.columns = df.columns.str.strip()
 
 
-# Verificar estructura del dataset
-st.subheader("Diagnóstico del dataset")
-
-st.write("Dimensiones del dataset:", df.shape)
-
-st.write("Listado completo de columnas:")
-
-st.code("\n".join(df.columns.astype(str).tolist()))
-
-
 # --------------------------------------------------
 # ENCABEZADO DEL DASHBOARD
 # --------------------------------------------------
@@ -197,6 +187,7 @@ with tab_exploracion:
         use_container_width=True
     )
 
+
 # --------------------------------------------------
 # PESTAÑA 2: VISUALIZACIONES
 # --------------------------------------------------
@@ -206,170 +197,404 @@ with tab_visualizaciones:
     st.header("Visualizaciones del análisis exploratorio")
 
     st.markdown("""
-    Los siguientes gráficos permiten identificar patrones en la
-    distribución de los empleados, sus ingresos y el abandono laboral.
-    Las visualizaciones se actualizan según los filtros seleccionados.
+    En esta sección se presentan gráficos que permiten comprender
+    cómo se distribuyen los empleados, cómo se comporta la rotación
+    laboral y qué relaciones existen entre algunas variables.
+    Puedes utilizar los filtros para explorar diferentes grupos
+    de trabajadores.
     """)
 
     if df_filtrado.empty:
+
         st.warning("No hay registros disponibles para los filtros seleccionados.")
 
     else:
 
-        # 1. Distribución de empleados por departamento
-        st.subheader("1. Distribución de empleados por departamento")
+        # --------------------------------------------------
+        # 1. EMPLEADOS POR DEPARTAMENTO
+        # --------------------------------------------------
 
-        fig, ax = plt.subplots(figsize=(8, 4))
+        col1, col2 = st.columns(2)
 
-        sns.countplot(
-            data=df_filtrado,
-            x="Department",
-            color="#E75480",
-            ax=ax
-        )
+        with col1:
 
-        ax.set_title("Distribución de empleados por departamento")
-        ax.set_xlabel("Departamento")
-        ax.set_ylabel("Número de empleados")
-        plt.tight_layout()
+            st.subheader("1. Empleados por departamento")
 
-        st.pyplot(fig)
-        plt.close(fig)
+            conteo_departamentos = df_filtrado["Department"].value_counts()
 
-        # 2. Proporción de empleados según abandono laboral
-        st.subheader("2. Proporción de empleados según abandono laboral")
+            fig, ax = plt.subplots(figsize=(5, 3))
 
-        conteo = df_filtrado["Attrition"].value_counts()
+            sns.countplot(
+                data=df_filtrado,
+                x="Department",
+                order=conteo_departamentos.index,
+                color="#E75480",
+                ax=ax
+            )
 
-        fig, ax = plt.subplots(figsize=(6, 5))
+            ax.set_title("Distribución de empleados")
+            ax.set_xlabel("Departamento")
+            ax.set_ylabel("Cantidad")
+            ax.tick_params(axis="x", rotation=15)
 
-        ax.pie(
-            conteo,
-            labels=conteo.index,
-            autopct="%1.1f%%",
-            colors=["#E75480", "#F7A1C4"],
-            startangle=90
-        )
+            plt.tight_layout()
+            st.pyplot(fig, use_container_width=False)
+            plt.close(fig)
 
-        ax.set_title("Proporción de empleados según abandono laboral")
+            departamento_mayor = conteo_departamentos.idxmax()
+            cantidad_mayor = conteo_departamentos.max()
 
-        st.pyplot(fig)
-        plt.close(fig)
-        
-       
-        # 3. Distribución de ingresos mensuales
-        st.subheader("3. Distribución de los ingresos mensuales")
+            st.markdown(
+                f"""
+                **¿Qué nos dice este gráfico?**
 
-        ingresos = pd.to_numeric(
-            df_filtrado["MonthlyIncome"],
-            errors="coerce"
-        ).dropna()
+                Aquí podemos ver cómo se reparten los empleados
+                entre los departamentos. En el grupo seleccionado,
+                **{departamento_mayor}** es el departamento con más
+                trabajadores, con {cantidad_mayor} empleados.
 
-        fig, ax = plt.subplots(figsize=(8, 4))
+                Esto nos ayuda a entender en qué área se concentra
+                una mayor cantidad de personas.
+                """
+            )
 
-        sns.boxplot(
-            x=ingresos,
-            color="#E75480",
-            ax=ax
-        )
+        # --------------------------------------------------
+        # 2. PROPORCIÓN DE EMPLEADOS SEGÚN ROTACIÓN
+        # --------------------------------------------------
 
-        ax.set_title("Distribución de los ingresos mensuales")
-        ax.set_xlabel("Ingreso mensual")
-        plt.tight_layout()
+        with col2:
 
-        st.pyplot(fig)
-        plt.close(fig)
+            st.subheader("2. Distribución de la rotación")
 
-        # 4. Relación entre nivel del cargo e ingreso mensual
-        st.subheader("4. Nivel del cargo e ingreso mensual")
+            conteo = df_filtrado["Attrition"].value_counts()
 
-        fig, ax = plt.subplots(figsize=(8, 4))
+            colores = {
+                "No": "#F7A1C4",
+                "Yes": "#B83280"
+            }
 
-        sns.scatterplot(
-            data=df_filtrado,
-            x="JobLevel",
-            y="MonthlyIncome",
-            color="#D94683",
-            alpha=0.6,
-            ax=ax
-        )
+            fig, ax = plt.subplots(figsize=(5, 3))
 
-        ax.set_title("Relación entre nivel del cargo e ingreso mensual")
-        ax.set_xlabel("Nivel del cargo")
-        ax.set_ylabel("Ingreso mensual")
-        plt.tight_layout()
+            ax.pie(
+                conteo,
+                labels=[
+                    "Permanecen" if x == "No" else "Salieron"
+                    for x in conteo.index
+                ],
+                autopct="%1.1f%%",
+                colors=[colores[x] for x in conteo.index],
+                startangle=90,
+                textprops={"fontsize": 9}
+            )
 
-        st.pyplot(fig)
-        plt.close(fig)
+            ax.set_title("Proporción de empleados")
 
+            plt.tight_layout()
+            st.pyplot(fig, use_container_width=False)
+            plt.close(fig)
 
-        # 5. Abandono laboral según departamento
-        st.subheader("5. Abandono laboral según departamento")
+            cantidad_salieron = (df_filtrado["Attrition"] == "Yes").sum()
+            total_filtrado = len(df_filtrado)
+            porcentaje_salieron = (cantidad_salieron / total_filtrado) * 100
 
-        fig, ax = plt.subplots(figsize=(8, 4))
+            st.markdown(
+                f"""
+                **¿Qué nos dice este gráfico?**
 
-        sns.countplot(
-            data=df_filtrado,
-            x="Department",
-            hue="Attrition",
-            palette=["#F7A1C4", "#B83280"],
-            ax=ax
-        )
+                Este gráfico muestra qué parte de los empleados
+                continúa trabajando en la empresa y qué parte se fue.
 
-        ax.set_title("Abandono laboral según departamento")
-        ax.set_xlabel("Departamento")
-        ax.set_ylabel("Cantidad de empleados")
-        ax.legend(title="Rotación")
-        plt.tight_layout()
+                De los {total_filtrado} empleados seleccionados,
+                **{cantidad_salieron} salieron de la organización**,
+                lo que representa el {porcentaje_salieron:.2f}%.
+                Así podemos observar qué tan frecuente es la salida
+                de trabajadores dentro del grupo analizado.
+                """
+            )
 
-        st.pyplot(fig)
-        plt.close(fig)
+        st.divider()
 
-        # 6. Matriz de correlación
-        st.subheader("6. Matriz de correlación de variables numéricas")
+        # --------------------------------------------------
+        # 3. DISTRIBUCIÓN DE INGRESOS MENSUALES
+        # --------------------------------------------------
 
-        columnas_excluir = [
-            "EmployeeNumber",
-            "EmployeeCount",
-            "StandardHours"
-        ]
+        col1, col2 = st.columns(2)
 
-        df_correlacion = df_filtrado.select_dtypes(
-            include="number"
-        ).drop(
-            columns=columnas_excluir,
-            errors="ignore"
-        )
+        with col1:
 
-        matriz_heatmap = df_correlacion.corr()
+            st.subheader("3. Ingresos mensuales")
 
-        fig, ax = plt.subplots(figsize=(13, 9))
+            ingresos = pd.to_numeric(
+                df_filtrado["MonthlyIncome"],
+                errors="coerce"
+            ).dropna()
 
-        sns.heatmap(
-            matriz_heatmap,
-            annot=True,
-            fmt=".2f",
-            cmap="RdPu",
-            center=0,
-            vmin=-1,
-            vmax=1,
-            linewidths=0.5,
-            linecolor="white",
-            annot_kws={"size": 7},
-            cbar_kws={"label": "Coeficiente de correlación"},
-            ax=ax
-        )
+            fig, ax = plt.subplots(figsize=(5, 3))
 
-        ax.set_title(
-            "Matriz de correlación de variables numéricas",
-            color="#AD1457",
-            fontweight="bold"
-        )
+            sns.boxplot(
+                x=ingresos,
+                color="#E75480",
+                ax=ax
+            )
 
-        plt.tight_layout()
+            ax.set_title("Distribución de los ingresos")
+            ax.set_xlabel("Ingreso mensual")
 
-        st.pyplot(fig)
-        plt.close(fig)
+            plt.tight_layout()
+            st.pyplot(fig, use_container_width=False)
+            plt.close(fig)
+
+            if not ingresos.empty:
+
+                st.markdown(
+                    f"""
+                    **¿Qué nos dice este gráfico?**
+
+                    Aquí podemos observar cómo varían los salarios
+                    de los empleados. La caja representa la parte
+                    central de los ingresos y los puntos alejados
+                    muestran valores que son poco comunes frente
+                    al resto.
+
+                    En el grupo seleccionado, el ingreso promedio
+                    es de **${ingresos.mean():,.2f}** y la mediana
+                    es de **${ingresos.median():,.2f}**.
+                    Esto permite conocer cómo se comportan los salarios
+                    y si existen diferencias importantes entre ellos.
+                    """
+                )
+
+        # --------------------------------------------------
+        # 4. NIVEL DEL CARGO E INGRESO MENSUAL
+        # --------------------------------------------------
+
+        with col2:
+
+            st.subheader("4. Nivel del cargo e ingresos")
+
+            fig, ax = plt.subplots(figsize=(5, 3))
+
+            sns.scatterplot(
+                data=df_filtrado,
+                x="JobLevel",
+                y="MonthlyIncome",
+                color="#D94683",
+                alpha=0.6,
+                s=35,
+                ax=ax
+            )
+
+            ax.set_title("Nivel del cargo e ingreso mensual")
+            ax.set_xlabel("Nivel del cargo")
+            ax.set_ylabel("Ingreso mensual")
+
+            plt.tight_layout()
+            st.pyplot(fig, use_container_width=False)
+            plt.close(fig)
+
+            correlacion_cargo = df_filtrado[
+                ["JobLevel", "MonthlyIncome"]
+            ].corr().iloc[0, 1]
+
+            if pd.notna(correlacion_cargo):
+
+                if correlacion_cargo >= 0.7:
+                    interpretacion_cargo = "una relación positiva fuerte"
+                elif correlacion_cargo >= 0.3:
+                    interpretacion_cargo = "una relación positiva moderada"
+                elif correlacion_cargo > 0:
+                    interpretacion_cargo = "una relación positiva débil"
+                elif correlacion_cargo <= -0.7:
+                    interpretacion_cargo = "una relación negativa fuerte"
+                elif correlacion_cargo <= -0.3:
+                    interpretacion_cargo = "una relación negativa moderada"
+                else:
+                    interpretacion_cargo = "una relación débil"
+
+                st.markdown(
+                    f"""
+                    **¿Qué nos dice este gráfico?**
+
+                    Cada punto representa a un empleado. En la parte
+                    horizontal vemos su nivel de cargo y en la vertical
+                    cuánto gana al mes.
+
+                    La correlación calculada es **{correlacion_cargo:.3f}**,
+                    lo que indica {interpretacion_cargo} entre ambas
+                    variables. En otras palabras, podemos observar
+                    si los empleados con cargos de mayor nivel suelen
+                    tener ingresos más altos.
+                    """
+                )
+
+        st.divider()
+
+        # --------------------------------------------------
+        # 5. ROTACIÓN LABORAL POR DEPARTAMENTO
+        # --------------------------------------------------
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.subheader("5. Rotación por departamento")
+
+            fig, ax = plt.subplots(figsize=(5, 3))
+
+            sns.countplot(
+                data=df_filtrado,
+                x="Department",
+                hue="Attrition",
+                hue_order=["No", "Yes"],
+                palette={
+                    "No": "#F7A1C4",
+                    "Yes": "#B83280"
+                },
+                ax=ax
+            )
+
+            ax.set_title("Empleados que permanecen y que salen")
+            ax.set_xlabel("Departamento")
+            ax.set_ylabel("Cantidad de empleados")
+            ax.tick_params(axis="x", rotation=15)
+            ax.legend(
+                title="Estado",
+                labels=["Permanecen", "Salieron"]
+            )
+
+            plt.tight_layout()
+            st.pyplot(fig, use_container_width=False)
+            plt.close(fig)
+
+            salidas_departamento = (
+                df_filtrado[df_filtrado["Attrition"] == "Yes"]
+                ["Department"]
+                .value_counts()
+            )
+
+            if not salidas_departamento.empty:
+
+                departamento_mas_salidas = salidas_departamento.idxmax()
+                numero_salidas = salidas_departamento.max()
+
+                st.markdown(
+                    f"""
+                    **¿Qué nos dice este gráfico?**
+
+                    Aquí comparamos cuántos empleados siguen trabajando
+                    y cuántos se han ido en cada departamento.
+
+                    En el grupo seleccionado, **{departamento_mas_salidas}**
+                    registra la mayor cantidad de salidas, con
+                    {numero_salidas} empleados. Esto permite reconocer
+                    en qué áreas podría ser importante investigar
+                    las posibles razones por las que los trabajadores
+                    deciden retirarse.
+                    """
+                )
+
+            else:
+
+                st.markdown(
+                    """
+                    **¿Qué nos dice este gráfico?**
+
+                    En el grupo seleccionado no se registran salidas
+                    de empleados. Por eso, podemos observar únicamente
+                    a quienes permanecen en la organización.
+                    """
+                )
+
+        # --------------------------------------------------
+        # 6. MATRIZ DE CORRELACIÓN
+        # --------------------------------------------------
+
+        with col2:
+
+            st.subheader("6. Relación entre variables")
+
+            columnas_excluir = [
+                "EmployeeNumber",
+                "EmployeeCount",
+                "StandardHours"
+            ]
+
+            df_correlacion = df_filtrado.select_dtypes(
+                include="number"
+            ).drop(
+                columns=columnas_excluir,
+                errors="ignore"
+            )
+
+            matriz_heatmap = df_correlacion.corr()
+
+            fig, ax = plt.subplots(figsize=(6, 5))
+
+            sns.heatmap(
+                matriz_heatmap,
+                annot=True,
+                fmt=".2f",
+                cmap="RdPu",
+                center=0,
+                vmin=-1,
+                vmax=1,
+                linewidths=0.5,
+                linecolor="white",
+                annot_kws={"size": 6},
+                cbar_kws={
+                    "label": "Correlación",
+                    "shrink": 0.7
+                },
+                ax=ax
+            )
+
+            ax.set_title("Matriz de correlación")
+            ax.tick_params(axis="x", labelsize=6, rotation=45)
+            ax.tick_params(axis="y", labelsize=6)
+
+            plt.tight_layout()
+            st.pyplot(fig, use_container_width=False)
+            plt.close(fig)
+
+            # Identificar la relación más fuerte entre variables
+            matriz_sin_diagonal = matriz_heatmap.where(
+                ~np.eye(len(matriz_heatmap), dtype=bool)
+            )
+
+            correlaciones = matriz_sin_diagonal.abs().stack()
+
+            if not correlaciones.empty:
+
+                variable_1, variable_2 = correlaciones.idxmax()
+
+                valor_correlacion = matriz_heatmap.loc[
+                    variable_1, variable_2
+                ]
+
+                tipo_relacion = (
+                    "positiva" if valor_correlacion > 0 else "negativa"
+                )
+
+                st.markdown(
+                    f"""
+                    **¿Qué nos dice este gráfico?**
+
+                    Este mapa utiliza colores para mostrarnos qué
+                    variables se relacionan entre sí. Los valores
+                    cercanos a **1** indican una relación positiva
+                    fuerte; los cercanos a **-1**, una relación
+                    negativa fuerte; y los cercanos a **0**, una
+                    relación débil.
+
+                    En los datos seleccionados, la relación más
+                    fuerte aparece entre **{variable_1}** y
+                    **{variable_2}**, con un valor de
+                    **{valor_correlacion:.3f}**. Esto significa que
+                    ambas variables presentan una asociación
+                    {tipo_relacion}.
+                    """
+                )
+
 
 # --------------------------------------------------
 # PESTAÑA 3: VALIDACIÓN ESTADÍSTICA
