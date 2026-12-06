@@ -352,3 +352,173 @@ with tab_visualizaciones:
         st.pyplot(fig)
         plt.close(fig)
 
+# --------------------------------------------------
+# PESTAÑA 3: VALIDACIÓN ESTADÍSTICA
+# --------------------------------------------------
+
+with tab_validacion:
+
+    st.header("Validación estadística")
+
+    st.markdown("""
+    En esta sección se compara el ingreso mensual de los empleados
+    que permanecen en la empresa y aquellos que abandonaron la organización.
+    Para ello se utiliza una prueba t para muestras independientes.
+    """)
+
+    # Separar los ingresos según el estado de rotación
+    ingresos_no = df.loc[
+        df["Attrition"] == "No", "MonthlyIncome"
+    ].dropna()
+
+    ingresos_si = df.loc[
+        df["Attrition"] == "Yes", "MonthlyIncome"
+    ].dropna()
+
+    # Aplicar prueba t de muestras independientes
+    resultado_t = stats.ttest_ind(
+        ingresos_no,
+        ingresos_si,
+        equal_var=False
+    )
+
+    estadistico_t = resultado_t.statistic
+    valor_p = resultado_t.pvalue
+
+    # Mostrar promedios
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Ingreso promedio - Empleados activos",
+        f"${ingresos_no.mean():,.2f}"
+    )
+
+    col2.metric(
+        "Ingreso promedio - Empleados que salieron",
+        f"${ingresos_si.mean():,.2f}"
+    )
+
+    st.divider()
+
+    # Resultados de la prueba
+    st.subheader("Resultados de la prueba t")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric("Estadístico t", f"{estadistico_t:.4f}")
+    col2.metric("Valor p", f"{valor_p:.4e}")
+
+    # Interpretación estadística
+    st.subheader("Interpretación")
+
+    if valor_p < 0.05:
+        st.success("""
+        Se rechaza la hipótesis nula. Existe evidencia estadística
+        de una diferencia significativa entre los ingresos mensuales
+        de los empleados que permanecen en la empresa y los que salen.
+        """)
+    else:
+        st.info("""
+        No se rechaza la hipótesis nula. No se encuentra evidencia
+        estadística suficiente para afirmar que existe una diferencia
+        entre los ingresos mensuales de ambos grupos.
+        """)
+
+    st.caption(
+        "Nivel de significancia utilizado: 0.05. "
+        "La prueba evalúa diferencias entre grupos, no causalidad."
+    )
+
+# --------------------------------------------------
+# PESTAÑA 4: HALLAZGOS
+# --------------------------------------------------
+
+with tab_hallazgos:
+
+    st.header("Principales hallazgos")
+
+    st.markdown("""
+    A partir del análisis exploratorio del conjunto de datos
+    IBM HR Analytics, se identificaron los siguientes patrones
+    relacionados con la rotación laboral.
+    """)
+
+    # Cifras generales del dataset
+    total = len(df)
+    salidas = (df["Attrition"] == "Yes").sum()
+    porcentaje_salidas = (salidas / total) * 100
+
+    # Ingresos promedio por grupo
+    ingreso_activos = df.loc[
+        df["Attrition"] == "No", "MonthlyIncome"
+    ].mean()
+
+    ingreso_salidas = df.loc[
+        df["Attrition"] == "Yes", "MonthlyIncome"
+    ].mean()
+
+    # Antigüedad promedio por grupo
+    antiguedad_activos = df.loc[
+        df["Attrition"] == "No", "YearsAtCompany"
+    ].mean()
+
+    antiguedad_salidas = df.loc[
+        df["Attrition"] == "Yes", "YearsAtCompany"
+    ].mean()
+
+    st.subheader("1. Comportamiento de la rotación")
+
+    st.write(
+        f"De los {total:,} empleados analizados, "
+        f"{salidas:,} abandonaron la organización, "
+        f"lo que representa el {porcentaje_salidas:.2f}% "
+        "del total de registros."
+    )
+
+    st.subheader("2. Diferencias en los ingresos")
+
+    st.write(
+        f"Los empleados que permanecen en la empresa presentan "
+        f"un ingreso mensual promedio de ${ingreso_activos:,.2f}, "
+        f"mientras que quienes abandonaron la organización "
+        f"registran un promedio de ${ingreso_salidas:,.2f}."
+    )
+
+    st.subheader("3. Antigüedad en la organización")
+
+    st.write(
+        f"Los empleados activos tienen una antigüedad promedio "
+        f"de {antiguedad_activos:.2f} años, frente a "
+        f"{antiguedad_salidas:.2f} años de quienes salieron."
+    )
+
+    st.subheader("4. Relación entre nivel del cargo e ingresos")
+
+    correlacion = df[
+        ["JobLevel", "MonthlyIncome"]
+    ].corr().iloc[0, 1]
+
+    st.write(
+        f"La correlación entre el nivel del cargo y el ingreso "
+        f"mensual es de {correlacion:.3f}, lo que refleja "
+        "una asociación positiva entre ambas variables."
+    )
+
+    st.divider()
+
+    st.subheader("Conclusión general")
+
+    st.markdown("""
+    Los resultados muestran diferencias entre los empleados que
+    permanecen en la organización y aquellos que la abandonan,
+    especialmente en los ingresos mensuales y la antigüedad laboral.
+
+    Estos hallazgos permiten identificar características asociadas
+    con la rotación y pueden servir como punto de partida para que
+    la organización profundice en sus estrategias de retención
+    del talento humano.
+
+    Es importante aclarar que las asociaciones observadas no
+    demuestran por sí mismas relaciones de causalidad.
+    """)
+
