@@ -10,7 +10,7 @@ from scipy import stats
 
 # Configuración general de la aplicación
 st.set_page_config(
-    page_title="Análisis de rotación laboral",
+    st.title("Análisis de rotación laboral – IBM HR Analytics Employee Attrition & Performance")
     page_icon="📊",
     layout="wide"
 )
@@ -832,22 +832,14 @@ with tab_validacion:
         "por las que los empleados abandonaron la organización."
     )
 
+
 # --------------------------------------------------
-# PESTAÑA 4: HALLAZGOS
+# PESTAÑA 4: HALLAZGOS Y NARRATIVA ANALÍTICA
 # --------------------------------------------------
 
 with tab_hallazgos:
 
-    st.header("Principales hallazgos")
-
-    st.markdown("""
-    Después de revisar la información de los 1.470 empleados,
-    encontramos algunas diferencias entre las personas que
-    permanecieron en la empresa y aquellas que decidieron retirarse.
-
-    A continuación, presentamos los resultados más importantes
-    y lo que podemos comprender a partir de ellos.
-    """)
+    st.header("Hallazgos y conclusiones del análisis")
 
     # Cifras generales del dataset
     total = len(df)
@@ -866,7 +858,7 @@ with tab_hallazgos:
 
     diferencia_ingresos = ingreso_activos - ingreso_salidas
 
-    # Tiempo de permanencia por grupo
+    # Antigüedad por grupo
     antiguedad_activos = df.loc[
         df["Attrition"] == "No", "YearsAtCompany"
     ].mean()
@@ -875,177 +867,188 @@ with tab_hallazgos:
         df["Attrition"] == "Yes", "YearsAtCompany"
     ].mean()
 
-    diferencia_antiguedad = (
-        antiguedad_activos - antiguedad_salidas
-    )
-
-    # Relación entre nivel del cargo e ingresos
-    correlacion = df[
-        ["JobLevel", "MonthlyIncome"]
-    ].corr().iloc[0, 1]
+    diferencia_antiguedad = antiguedad_activos - antiguedad_salidas
 
     # --------------------------------------------------
-    # 1. COMPORTAMIENTO DE LA ROTACIÓN
+    # 1. ¿QUÉ ANALICÉ?
     # --------------------------------------------------
 
-    st.subheader("1. ¿Cuántos empleados abandonaron la empresa?")
+    st.subheader("1. ¿Qué analicé?")
 
-    st.write(
+    st.markdown(
         f"""
-        De los **{total:,} empleados analizados**, {activos:,}
-        continúan trabajando en la organización, mientras que
-        **{salidas:,} decidieron retirarse**. Esto significa que
-        el {porcentaje_salidas:.2f}% de los trabajadores dejó
-        la empresa.
+        Se analizó un conjunto de datos de recursos humanos
+        correspondiente al **IBM HR Analytics Employee Attrition
+        & Performance**, que contiene información de
+        **{total:,} empleados**.
 
-        En palabras sencillas, aproximadamente
-        {porcentaje_salidas:.0f} de cada 100 empleados
-        abandonaron la organización. Esta cifra permite conocer
-        qué tan frecuente fue la salida de trabajadores dentro
-        del grupo estudiado.
+        Los registros incluyen características como la edad,
+        el departamento, el nivel del cargo, los ingresos
+        mensuales, la antigüedad en la empresa y el estado
+        laboral de cada trabajador.
+
+        El propósito fue comprender cómo se comporta la salida
+        de empleados e identificar diferencias entre quienes
+        permanecieron en la organización y quienes decidieron
+        retirarse.
         """
     )
 
     st.divider()
 
     # --------------------------------------------------
-    # 2. DIFERENCIAS EN LOS INGRESOS
+    # 2. ¿QUÉ ENCONTRÉ?
     # --------------------------------------------------
 
-    st.subheader("2. ¿Los empleados que se retiraron ganaban menos?")
+    st.subheader("2. ¿Qué encontré?")
 
-    st.write(
+    st.markdown(
         f"""
-        Los resultados muestran una diferencia en los salarios
-        de los dos grupos. Las personas que permanecieron en
-        la empresa recibían, en promedio, **${ingreso_activos:,.2f}
-        al mes**, mientras que quienes se retiraron recibían
-        **${ingreso_salidas:,.2f}**.
+        Se identificó que **{salidas:,} empleados** abandonaron
+        la organización, lo que representa el **{porcentaje_salidas:.2f}%**
+        del total analizado.
 
-        Esto representa una diferencia de
-        **${diferencia_ingresos:,.2f} mensuales**.
+        También se encontraron diferencias en los ingresos:
+        quienes permanecieron recibían en promedio
+        **${ingreso_activos:,.2f} mensuales**, mientras que
+        quienes se retiraron recibían **${ingreso_salidas:,.2f}**.
 
-        En otras palabras, los empleados que abandonaron
-        la organización recibían menos dinero que aquellos
-        que continuaron trabajando en ella. Este resultado
-        invita a revisar las condiciones salariales y las
-        oportunidades de crecimiento dentro de la empresa.
+        Por otra parte, los empleados que continuaron en la empresa
+        tenían una antigüedad promedio de **{antiguedad_activos:.2f} años**,
+        frente a **{antiguedad_salidas:.2f} años** de quienes
+        abandonaron la organización.
+        """
+    )
+
+    # Primera visualización: cantidad de empleados
+    st.markdown("**Distribución de empleados según su permanencia**")
+
+    conteo_rotacion = pd.Series({
+        "Permanecieron": activos,
+        "Se retiraron": salidas
+    })
+
+    fig, ax = plt.subplots(figsize=(7, 3))
+
+    conteo_rotacion.plot(
+        kind="bar",
+        color=[PALETA["rosa_claro"], PALETA["fucsia"]],
+        ax=ax
+    )
+
+    ax.set_title("¿Cuántos empleados permanecieron y cuántos se retiraron?")
+    ax.set_xlabel("Situación de los empleados")
+    ax.set_ylabel("Cantidad de empleados")
+    ax.tick_params(axis="x", rotation=0)
+
+    plt.tight_layout()
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+
+    # Segunda visualización: ingresos promedio
+    st.markdown("**Comparación de los ingresos mensuales promedio**")
+
+    ingresos_comparacion = pd.Series({
+        "Permanecieron": ingreso_activos,
+        "Se retiraron": ingreso_salidas
+    })
+
+    fig, ax = plt.subplots(figsize=(7, 3))
+
+    ingresos_comparacion.plot(
+        kind="bar",
+        color=[PALETA["rosa_claro"], PALETA["fucsia"]],
+        ax=ax
+    )
+
+    ax.set_title("Ingreso mensual promedio según la permanencia")
+    ax.set_xlabel("Situación de los empleados")
+    ax.set_ylabel("Ingreso mensual")
+    ax.tick_params(axis="x", rotation=0)
+
+    plt.tight_layout()
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+
+    st.divider()
+
+    # --------------------------------------------------
+    # 3. ¿QUÉ SIGNIFICA?
+    # --------------------------------------------------
+
+    st.subheader("3. ¿Qué significa?")
+
+    st.markdown(
+        f"""
+        Los resultados muestran que existen diferencias entre
+        las personas que permanecieron en la empresa y aquellas
+        que se retiraron.
+
+        En particular, quienes abandonaron la organización
+        recibían aproximadamente **${diferencia_ingresos:,.2f}
+        menos al mes** y habían trabajado allí alrededor de
+        **{diferencia_antiguedad:.2f} años menos** que quienes
+        continuaron vinculados.
+
+        Esto significa que las condiciones salariales y la
+        experiencia de los trabajadores dentro de la organización
+        son aspectos importantes que merecen ser revisados
+        al estudiar la rotación laboral.
+
+        Sin embargo, estas diferencias no demuestran por sí solas
+        las razones por las que una persona decide retirarse.
         """
     )
 
     st.divider()
 
     # --------------------------------------------------
-    # 3. TIEMPO DE PERMANENCIA
+    # 4. ¿QUÉ SE RECOMENDARÍA?
     # --------------------------------------------------
 
-    st.subheader("3. ¿Cuánto tiempo permanecían los empleados en la empresa?")
+    st.subheader("4. ¿Qué se recomendaría?")
 
-    st.write(
-        f"""
-        También encontramos diferencias en el tiempo que
-        los trabajadores llevaban vinculados a la organización.
+    st.markdown(
+        """
+        A partir de los resultados, se recomienda que la
+        organización revise las condiciones salariales y las
+        oportunidades de crecimiento profesional, especialmente
+        para los trabajadores que llevan menos tiempo vinculados.
 
-        Quienes permanecieron en la empresa habían trabajado
-        allí alrededor de **{antiguedad_activos:.2f} años**,
-        mientras que quienes se retiraron habían permanecido
-        aproximadamente **{antiguedad_salidas:.2f} años**.
+        También sería conveniente realizar un seguimiento a la
+        experiencia de los empleados durante sus primeros años,
+        identificar posibles dificultades en sus áreas de trabajo
+        y fortalecer las estrategias de acompañamiento y desarrollo
+        profesional.
 
-        Esto quiere decir que las personas que abandonaron
-        la organización tendían a tener menos tiempo trabajando
-        en ella. Este resultado permite prestar especial atención
-        a la experiencia de los empleados durante sus primeros
-        años y a las acciones que podrían ayudarles a permanecer
-        en la empresa.
+        Finalmente, se recomienda complementar este análisis con
+        información sobre satisfacción laboral, clima organizacional
+        y motivos de retiro. De esta manera, la empresa podría
+        comprender mejor los factores asociados a la rotación
+        y tomar decisiones respaldadas por más información.
         """
     )
 
     st.divider()
-
-    # --------------------------------------------------
-    # 4. NIVEL DEL CARGO E INGRESOS
-    # --------------------------------------------------
-
-    st.subheader("4. ¿Los cargos de mayor nivel reciben mejores salarios?")
-
-    if correlacion >= 0.7:
-        descripcion_relacion = (
-            "una tendencia muy marcada: a medida que aumenta "
-            "el nivel del cargo, también suelen aumentar los ingresos."
-        )
-    elif correlacion >= 0.3:
-        descripcion_relacion = (
-            "una tendencia moderada: generalmente, los cargos "
-            "de mayor nivel reciben mejores ingresos."
-        )
-    elif correlacion > 0:
-        descripcion_relacion = (
-            "una tendencia leve: los ingresos suelen aumentar "
-            "un poco a medida que sube el nivel del cargo."
-        )
-    else:
-        descripcion_relacion = (
-            "una tendencia en la que los ingresos no aumentan "
-            "de manera clara cuando sube el nivel del cargo."
-        )
-
-    st.write(
-        f"""
-        Al comparar el nivel de los cargos con los salarios,
-        encontramos {descripcion_relacion}
-
-        Esto tiene sentido porque, generalmente, los cargos
-        de mayor nivel implican más responsabilidades y pueden
-        tener una remuneración más alta.
-
-        Sin embargo, esto no significa que todas las personas
-        con el mismo nivel de cargo reciban exactamente el mismo
-        salario, ni que el nivel del cargo sea la única
-        característica que influye en los ingresos.
-        """
-    )
-
-    st.divider()
-
-    # --------------------------------------------------
-    # CONCLUSIÓN GENERAL
-    # --------------------------------------------------
 
     st.subheader("Conclusión general")
 
     st.markdown(
-        f"""
-        El análisis permitió identificar diferencias entre
-        los empleados que permanecieron en la organización
-        y aquellos que decidieron retirarse. Entre los aspectos
-        más destacados se encuentran los ingresos mensuales
-        y el tiempo que llevaban trabajando en la empresa.
+        """
+        El análisis permitió reconocer diferencias en los ingresos
+        y en el tiempo de permanencia entre los empleados que
+        continuaron trabajando en la organización y aquellos
+        que se retiraron.
 
-        En particular, quienes abandonaron la organización
-        recibían alrededor de **${diferencia_ingresos:,.2f}
-        menos al mes** y habían trabajado allí aproximadamente
-        **{diferencia_antiguedad:.2f} años menos** que quienes
-        permanecieron.
-
-        Estos resultados permiten reconocer características
-        que merecen mayor atención y pueden servir como punto
-        de partida para que la empresa revise sus condiciones
-        laborales, sus oportunidades de crecimiento y sus
-        estrategias para conservar a sus trabajadores.
-
-        **En conclusión, conocer las características de las
-        personas que se retiran permite comprender mejor el
-        comportamiento de la rotación laboral y orientar
-        futuras decisiones para mejorar la permanencia
-        de los empleados.**
-
-        Es importante recordar que las diferencias encontradas
-        no demuestran por sí solas las causas de la salida
-        de los trabajadores.
+        Estos hallazgos ofrecen información útil para orientar
+        futuras revisiones de las condiciones laborales y las
+        estrategias de permanencia del personal. No obstante,
+        deben interpretarse como patrones observados en los datos,
+        y no como una demostración de las causas de la rotación.
         """
     )
-    st.caption(
-    "Los hallazgos presentados corresponden al conjunto completo "
-    "de datos, sin aplicar los filtros de la barra lateral."
-)
 
+    st.caption(
+        "Los resultados de esta sección corresponden al conjunto "
+        "completo de datos, sin aplicar los filtros de la barra lateral."
+    )
