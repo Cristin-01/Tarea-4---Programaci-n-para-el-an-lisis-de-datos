@@ -85,9 +85,64 @@ RUTA_DATOS = Path(__file__).parent / "Dataset.csv"
 def cargar_datos():
     return pd.read_csv(RUTA_DATOS)
 
-df = cargar_datos()
-# Limpiar nombres de columnas
-df.columns = df.columns.str.strip()
+try:
+    df = cargar_datos()
+    df.columns = df.columns.str.strip()
+
+    # Validar las columnas necesarias para el análisis
+    columnas_requeridas = [
+        "Department",
+        "Age",
+        "MonthlyIncome",
+        "Attrition",
+        "JobLevel"
+    ]
+
+    columnas_faltantes = [
+        columna for columna in columnas_requeridas
+        if columna not in df.columns
+    ]
+
+    if columnas_faltantes:
+        st.error(
+            f"El archivo no contiene las siguientes columnas: "
+            f"{', '.join(columnas_faltantes)}"
+        )
+        st.stop()
+
+    # Convertir las variables numéricas
+    columnas_numericas = [
+        "Age",
+        "MonthlyIncome",
+        "JobLevel"
+    ]
+
+    for columna in columnas_numericas:
+        df[columna] = pd.to_numeric(
+            df[columna], errors="coerce"
+        )
+
+    # Validar valores faltantes en las variables principales
+    columnas_validar = [
+        "Department",
+        "Age",
+        "MonthlyIncome",
+        "Attrition",
+        "JobLevel"
+    ]
+
+    valores_faltantes = df[columnas_validar].isnull().sum()
+
+    if valores_faltantes.sum() > 0:
+        st.warning(
+            "Se encontraron valores faltantes en las variables "
+            "utilizadas para el análisis."
+        )
+        st.write(valores_faltantes[valores_faltantes > 0])
+
+except FileNotFoundError:
+    st.error("No se encontró el archivo Dataset.csv en el repositorio.")
+    st.stop()
 
 
 # --------------------------------------------------
