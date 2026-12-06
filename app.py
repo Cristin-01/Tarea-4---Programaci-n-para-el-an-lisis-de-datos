@@ -539,11 +539,7 @@ with tab_visualizaciones:
                 departamento_mas_salidas = salidas_departamento.idxmax()
                 numero_salidas = salidas_departamento.max()
 
-                st.markdown(
-    f"""
-    **¿Qué podemos entender de este gráfico?**
-
-   st.markdown(
+               st.markdown(
     f"""
     **¿Qué podemos entender de este gráfico?**
 
