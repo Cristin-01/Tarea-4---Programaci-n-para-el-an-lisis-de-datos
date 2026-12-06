@@ -651,7 +651,6 @@ with tab_visualizaciones:
                 )
 
 
-
 # --------------------------------------------------
 # PESTAÑA 3: VALIDACIÓN ESTADÍSTICA
 # --------------------------------------------------
@@ -666,33 +665,26 @@ with tab_validacion:
     salarios diferentes a quienes decidieron quedarse?**
 
     Para responderla, comparamos los ingresos de los dos grupos
-    y comprobamos si la diferencia encontrada es suficientemente
-    importante como para no considerarla una simple coincidencia.
+    y comprobamos si la diferencia encontrada es estadísticamente
+    significativa.
     """)
 
     # Separar los ingresos según el estado de rotación
-    ingresos_no = df.loc[
-        df["Attrition"] == "No", "MonthlyIncome"
+    # utilizando los registros filtrados
+    ingresos_no = df_filtrado.loc[
+        df_filtrado["Attrition"] == "No", "MonthlyIncome"
     ].dropna()
 
-    ingresos_si = df.loc[
-        df["Attrition"] == "Yes", "MonthlyIncome"
+    ingresos_si = df_filtrado.loc[
+        df_filtrado["Attrition"] == "Yes", "MonthlyIncome"
     ].dropna()
 
-    # Realizar la comparación de los dos grupos
-    resultado_t = stats.ttest_ind(
-        ingresos_no,
-        ingresos_si,
-        equal_var=False
-    )
+    cantidad_no = len(ingresos_no)
+    cantidad_si = len(ingresos_si)
 
-    estadistico_t = resultado_t.statistic
-    valor_p = resultado_t.pvalue
-
-    # Calcular los valores necesarios
-    ingreso_activos = ingresos_no.mean()
-    ingreso_salidas = ingresos_si.mean()
-    diferencia_ingresos = ingreso_activos - ingreso_salidas
+    # Calcular los ingresos promedio
+    ingreso_activos = ingresos_no.mean() if cantidad_no > 0 else 0
+    ingreso_salidas = ingresos_si.mean() if cantidad_si > 0 else 0
 
     # Mostrar los ingresos de cada grupo
     st.subheader("¿Cuánto recibían los empleados?")
@@ -701,140 +693,219 @@ with tab_validacion:
 
     col1.metric(
         "Quienes permanecieron",
-        f"${ingreso_activos:,.2f}"
+        f"${ingreso_activos:,.2f}" if cantidad_no > 0 else "Sin datos"
     )
 
     col2.metric(
         "Quienes se retiraron",
-        f"${ingreso_salidas:,.2f}"
+        f"${ingreso_salidas:,.2f}" if cantidad_si > 0 else "Sin datos"
     )
 
-    st.info(
-        f"""
-        **Diferencia entre los dos grupos: ${diferencia_ingresos:,.2f}**
-
-        En otras palabras, quienes permanecieron en la empresa
-        recibían aproximadamente ${diferencia_ingresos:,.2f}
-        más al mes que quienes se retiraron.
-        """
+    st.caption(
+        f"Empleados que permanecieron: {cantidad_no:,} | "
+        f"Empleados que se retiraron: {cantidad_si:,}"
     )
+
+    # Comparación de ingresos
+    if cantidad_no > 0 and cantidad_si > 0:
+
+        diferencia_ingresos = ingreso_activos - ingreso_salidas
+
+        st.info(
+            f"""
+            **Diferencia entre los dos grupos: ${abs(diferencia_ingresos):,.2f}**
+
+            {"Quienes permanecieron en la empresa recibían un ingreso mensual promedio superior."
+            if diferencia_ingresos > 0 else
+            "Quienes se retiraron de la empresa recibían un ingreso mensual promedio superior."
+            if diferencia_ingresos < 0 else
+            "Ambos grupos presentaban el mismo ingreso mensual promedio."}
+            """
+        )
+
+        # Gráfico de comparación
+        st.subheader("Comparación de los ingresos promedio")
+
+        fig, ax = plt.subplots(figsize=(8, 4))
+
+        categorias = ["Permanecieron", "Se retiraron"]
+        promedios = [ingreso_activos, ingreso_salidas]
+
+        barras = ax.bar(
+            categorias,
+            promedios,
+            color=[
+                PALETA["rosa_medio"],
+                PALETA["fucsia"]
+            ]
+        )
+
+        ax.set_title("Ingreso mensual promedio según situación laboral")
+        ax.set_ylabel("Ingreso mensual promedio")
+        ax.set_xlabel("Situación laboral")
+
+        ax.yaxis.set_major_formatter(
+            plt.FuncFormatter(lambda x, _: f"${x:,.0f}")
+        )
+
+        ax.bar_label(
+            barras,
+            labels=[f"${valor:,.0f}" for valor in promedios],
+            padding=3
+        )
+
+        sns.despine()
+        plt.tight_layout()
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+    else:
+        st.warning(
+            "Se necesitan empleados de ambos grupos para comparar "
+            "sus ingresos. Modifica los filtros seleccionados."
+        )
 
     st.divider()
 
-    # Resultados de la comparación
+    # --------------------------------------------------
+    # RESULTADOS DE LA COMPARACIÓN ESTADÍSTICA
+    # --------------------------------------------------
+
     st.subheader("¿La diferencia encontrada es importante?")
 
     st.markdown("""
     No basta con observar que dos cantidades son diferentes.
-    También necesitamos comprobar si esa diferencia es lo
-    suficientemente clara como para considerar que existe
-    una verdadera diferencia entre los grupos estudiados.
+    También necesitamos comprobar si esa diferencia es
+    estadísticamente significativa.
     """)
 
-    col1, col2 = st.columns(2)
+    if cantidad_no >= 2 and cantidad_si >= 2:
 
-    col1.metric(
-        "Resultado de la comparación",
-        f"{estadistico_t:.4f}"
-    )
-
-    col2.metric(
-        "Valor obtenido en la comprobación",
-        f"{valor_p:.4e}"
-    )
-
-    st.caption(
-        "El segundo valor permite comprobar si la diferencia "
-        "encontrada es suficientemente clara. Cuanto más pequeño "
-        "es, mayor es la evidencia de que los grupos presentan "
-        "ingresos diferentes."
-    )
-    st.caption(
-    "La prueba estadística se realiza sobre el conjunto completo "
-    "de datos para conservar la comparabilidad con el análisis anterior."
-)
-
-    # Interpretación de los resultados
-    st.subheader("¿Qué nos dicen estos resultados?")
-
-    if valor_p < 0.05:
-
-        st.success(
-            """
-            **La diferencia encontrada cuenta con suficiente respaldo.**
-
-            Los resultados muestran que los ingresos mensuales
-            de quienes permanecieron en la empresa son diferentes
-            a los de quienes se retiraron.
-
-            La diferencia observada es demasiado marcada para
-            considerarla una simple coincidencia dentro de los
-            datos analizados. Por lo tanto, podemos afirmar que
-            ambos grupos presentan comportamientos salariales
-            diferentes.
-            """
+        # Realizar la prueba t de Welch
+        resultado_t = stats.ttest_ind(
+            ingresos_no,
+            ingresos_si,
+            equal_var=False
         )
+
+        estadistico_t = resultado_t.statistic
+        valor_p = resultado_t.pvalue
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Resultado de la comparación (t)",
+            f"{estadistico_t:.4f}"
+        )
+
+        col2.metric(
+            "Valor p",
+            f"{valor_p:.4e}"
+        )
+
+        st.caption(
+            "El valor p permite evaluar si existe evidencia estadística "
+            "de una diferencia entre los ingresos promedio de los grupos."
+        )
+
+        # Interpretación de los resultados
+        st.subheader("¿Qué nos dicen estos resultados?")
+
+        if valor_p < 0.05:
+
+            st.success(
+                """
+                **Se encontró evidencia estadística de una diferencia.**
+
+                Los resultados muestran que los ingresos mensuales
+                promedio de quienes permanecieron en la empresa
+                son diferentes a los de quienes se retiraron.
+
+                La diferencia observada cuenta con suficiente
+                evidencia estadística para considerar que los
+                promedios de ambos grupos no son iguales.
+                """
+            )
+
+        else:
+
+            st.info(
+                """
+                **No se encontró suficiente evidencia estadística de una diferencia.**
+
+                Aunque los ingresos de ambos grupos pueden presentar
+                variaciones, los resultados no permiten afirmar
+                que sus ingresos mensuales promedio sean diferentes.
+                """
+            )
+
+        st.caption(
+            "La prueba utiliza un nivel de significancia del 5 %. "
+            "Un resultado significativo no demuestra que el salario "
+            "sea la causa de la salida de los empleados."
+        )
+
+        st.divider()
+
+        # Utilidad para la organización
+        st.subheader("¿Por qué es importante este resultado?")
+
+        if ingreso_activos > ingreso_salidas:
+
+            interpretacion_salarial = (
+                "En los registros filtrados, quienes abandonaron la "
+                "organización presentan un ingreso mensual promedio "
+                "inferior al de quienes permanecieron."
+            )
+
+        elif ingreso_activos < ingreso_salidas:
+
+            interpretacion_salarial = (
+                "En los registros filtrados, quienes abandonaron la "
+                "organización presentan un ingreso mensual promedio "
+                "superior al de quienes permanecieron."
+            )
+
+        else:
+
+            interpretacion_salarial = (
+                "En los registros filtrados, ambos grupos presentan "
+                "el mismo ingreso mensual promedio."
+            )
+
+        st.markdown(f"""
+        {interpretacion_salarial}
+
+        Esta información puede servir como punto de partida para
+        revisar si los salarios son adecuados según las responsabilidades
+        de cada cargo, si existen diferencias entre puestos similares
+        y si los empleados cuentan con oportunidades de crecimiento.
+
+        **Es importante tener presente que estos resultados no demuestran
+        que el salario sea la razón por la que una persona se retira.**
+        La comparación identifica diferencias entre los grupos, pero
+        no establece una relación de causa y efecto.
+        """)
 
     else:
 
-        st.info(
-            """
-            **No encontramos suficiente evidencia de una diferencia.**
-
-            Aunque los salarios de ambos grupos pueden presentar
-            algunas variaciones, los resultados no permiten afirmar
-            con suficiente seguridad que exista una diferencia
-            importante entre ellos.
-
-            Por esta razón, sería necesario revisar otros aspectos
-            de los empleados para comprender mejor su comportamiento.
-            """
+        st.warning(
+            "No hay suficientes registros para realizar la prueba "
+            "estadística. Se requieren al menos dos empleados en cada "
+            "grupo. Modifica los filtros seleccionados para continuar."
         )
 
     st.divider()
 
-    # Utilidad para la organización
-    st.subheader("¿Por qué es importante este resultado?")
-
-    st.markdown(
-        """
-        Este resultado permite identificar que las condiciones
-        salariales merecen atención al estudiar por qué algunos
-        trabajadores deciden abandonar una organización.
-
-        Para la empresa, esta información puede ser un punto
-        de partida para revisar si los salarios son adecuados
-        según las responsabilidades de cada cargo, si existen
-        diferencias entre puestos similares y si los empleados
-        cuentan con oportunidades de crecimiento.
-
-        **Es importante tener presente que estos resultados
-        no demuestran que un salario menor sea la razón por
-        la que una persona se retira.** Lo que muestran es
-        que, en los datos analizados, quienes abandonaron
-        la organización recibían menos dinero que quienes
-        permanecieron en ella.
-        """
-    )
-
     st.caption(
-        "La comparación utiliza un valor de referencia de 0.05. "
-        "Los resultados muestran diferencias entre los grupos, "
-        "pero no permiten establecer por sí solos las razones "
-        "por las que los empleados abandonaron la organización."
+        "Nota: La comparación de ingresos y la prueba estadística "
+        "se calculan con los registros que cumplen los filtros "
+        "seleccionados en el panel lateral. Se utiliza la prueba "
+        "t de Welch con un nivel de significancia de 0.05."
     )
 
 
-
-with tab_hallazgos:
-
-    st.header("Hallazgos del análisis")
-
-    st.markdown("""
-    En esta sección se presentan los principales resultados del análisis
-    de rotación laboral. Las cifras, las visualizaciones y las
-    interpretaciones se actualizan según los filtros seleccionados.
-    """)
 
     # --------------------------------------------------
     # CÁLCULO DE RESULTADOS SEGÚN LOS FILTROS
