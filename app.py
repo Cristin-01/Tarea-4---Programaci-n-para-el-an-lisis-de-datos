@@ -42,9 +42,18 @@ def cargar_datos():
 df = cargar_datos()
 # Limpiar nombres de columnas
 df.columns = df.columns.str.strip()
-# Verificar nombres de las columnas
-st.write("Columnas disponibles en el dataset:")
-st.write([repr(col) for col in df.columns.tolist()])
+
+
+# Verificar estructura del dataset
+st.subheader("Diagnóstico del dataset")
+
+st.write("Dimensiones del dataset:", df.shape)
+
+st.write("Listado completo de columnas:")
+
+st.code("\n".join(df.columns.astype(str).tolist()))
+
+
 # --------------------------------------------------
 # ENCABEZADO DEL DASHBOARD
 # --------------------------------------------------
