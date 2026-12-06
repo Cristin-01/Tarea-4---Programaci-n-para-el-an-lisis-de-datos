@@ -205,7 +205,56 @@ with tab_exploracion:
     de empleados, considerando los filtros seleccionados.
     """)
 
-   
+   # --------------------------------------------------
+# PESTAÑA 1: EXPLORACIÓN DE DATOS
+# --------------------------------------------------
+
+with tab_exploracion:
+
+    st.header("Exploración de los datos")
+
+    st.markdown("""
+    En esta sección se presenta una vista general de los registros
+    de empleados, considerando los filtros seleccionados.
+    """)
+
+    # Métricas principales según los filtros seleccionados
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Registros encontrados", f"{len(df_filtrado):,}")
+    col2.metric("Variables", f"{df_filtrado.shape[1]}")
+
+    if not df_filtrado.empty:
+
+        ingreso_medio = df_filtrado["MonthlyIncome"].mean()
+        desviacion_ingresos = df_filtrado["MonthlyIncome"].std()
+
+        col3.metric("Ingreso mensual medio", f"${ingreso_medio:,.2f}")
+        col4.metric("Desviación estándar de ingresos", f"${desviacion_ingresos:,.2f}")
+
+    else:
+        col3.metric("Ingreso mensual medio", "Sin datos")
+        col4.metric("Desviación estándar de ingresos", "Sin datos")
+
+    # Tabla de registros
+    st.subheader("Vista previa del dataset")
+
+    st.dataframe(
+        df_filtrado.head(20),
+        use_container_width=True
+    )
+
+    # Tabla de estadísticas
+    st.subheader("Estadísticas descriptivas")
+
+    columnas_numericas = df_filtrado.select_dtypes(
+        include="number"
+    ).columns
+
+    st.dataframe(
+        df_filtrado[columnas_numericas].describe().round(2),
+        use_container_width=True
+    )
    # Dimensiones de los datos
 
 # Métricas principales según los filtros seleccionados
