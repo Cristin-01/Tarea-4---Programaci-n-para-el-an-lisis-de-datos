@@ -103,5 +103,5 @@ Dataset disponible en Kaggle:
 
 ## Autoría académica
 
-Proyecto desarrollado como parte de la Tarea 4 del curso **Programación para el análisis de datos**, de la Universidad Nacional Abierta y a Distancia (UNAD).
+Proyecto desarrollado como parte de la Tarea 4 del curso **Programación para el análisis de datos**, de la especialización en Ciencia de Datos y Análatica ofertado por la Universidad Nacional Abierta y a Distancia (UNAD).
 
