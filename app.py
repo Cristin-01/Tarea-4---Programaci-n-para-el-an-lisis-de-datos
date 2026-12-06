@@ -1255,6 +1255,7 @@ with tab_hallazgos:
             "Modifica los filtros para consultar los hallazgos."
         )
 
+  
     # --------------------------------------------------
     # 3. ¿QUÉ SIGNIFICA?
     # --------------------------------------------------
@@ -1263,6 +1264,7 @@ with tab_hallazgos:
 
     if total_filtrado > 0:
 
+        # Interpretación de permanencia y salida
         st.markdown(f"""
         Los resultados permiten observar cómo se comporta la permanencia
         laboral dentro del grupo de empleados seleccionado. Actualmente,
@@ -1277,32 +1279,82 @@ with tab_hallazgos:
         directa de la salida de un empleado.
         """)
 
-        st.markdown("#### Relación entre el nivel del cargo y los ingresos mensuales")
+        # Análisis dinámico de correlación
+        st.markdown(
+            "#### Relación entre el nivel del cargo y los ingresos mensuales"
+        )
 
-        st.markdown("""
-        Los resultados muestran que los empleados que ocupan cargos de
-        mayor nivel generalmente reciben ingresos mensuales más altos.
-        Esta relación es muy marcada, lo que indica que el nivel del cargo
-        está estrechamente relacionado con la remuneración.
+        datos_correlacion = df_filtrado[
+            ["JobLevel", "MonthlyIncome"]
+        ].dropna()
 
-        Para la empresa, este resultado permite revisar si los salarios
-        corresponden con el nivel de responsabilidad de cada puesto y
-        analizar cómo se distribuyen los ingresos entre los empleados.
-        También puede servir para comparar las condiciones salariales de
-        quienes permanecen en la organización con las de quienes se retiran,
-        e identificar posibles aspectos que requieran atención.
+        if (
+            len(datos_correlacion) >= 2
+            and datos_correlacion["JobLevel"].nunique() > 1
+            and datos_correlacion["MonthlyIncome"].nunique() > 1
+        ):
 
-        Es importante aclarar que esta relación no significa que el nivel
-        del cargo determine por sí solo los ingresos ni explica directamente
-        por qué un empleado decide retirarse. Por ello, debe analizarse
-        junto con otros factores laborales antes de tomar decisiones.
-        """)
+            correlacion = datos_correlacion[
+                "JobLevel"
+            ].corr(datos_correlacion["MonthlyIncome"])
+
+            intensidad = abs(correlacion)
+
+            if intensidad >= 0.70:
+                descripcion_intensidad = "muy marcada"
+            elif intensidad >= 0.40:
+                descripcion_intensidad = "moderada"
+            elif intensidad >= 0.20:
+                descripcion_intensidad = "débil"
+            else:
+                descripcion_intensidad = "muy débil"
+
+            if correlacion > 0:
+                descripcion_relacion = (
+                    "los empleados que ocupan cargos de mayor nivel "
+                    "generalmente reciben ingresos mensuales más altos"
+                )
+            else:
+                descripcion_relacion = (
+                    "los empleados que ocupan cargos de mayor nivel "
+                    "generalmente presentan ingresos mensuales más bajos"
+                )
+
+            st.markdown(f"""
+            Los resultados muestran que {descripcion_relacion}.
+            Esta relación es **{descripcion_intensidad}**, con un valor
+            de **{correlacion:.3f}**, lo que indica cómo se relacionan
+            el nivel del cargo y la remuneración dentro del grupo de
+            empleados seleccionado.
+
+            Para la empresa, este resultado permite revisar si los salarios
+            corresponden con el nivel de responsabilidad de cada puesto
+            y analizar cómo se distribuyen los ingresos entre los empleados.
+            También puede servir para comparar las condiciones salariales
+            de quienes permanecen en la organización con las de quienes
+            se retiran, e identificar posibles aspectos que requieran
+            atención.
+
+            Es importante aclarar que esta relación no significa que el
+            nivel del cargo determine por sí solo los ingresos ni explica
+            directamente por qué un empleado decide retirarse. Por ello,
+            debe analizarse junto con otros factores laborales antes de
+            tomar decisiones.
+            """)
+
+        else:
+            st.info(
+                "No hay suficientes datos o variación en las variables "
+                "seleccionadas para analizar la relación entre el nivel "
+                "del cargo y los ingresos mensuales."
+            )
 
     else:
         st.markdown(
             "No es posible interpretar los resultados porque no existen "
             "registros disponibles con la combinación actual de filtros."
         )
+
 
    
 
