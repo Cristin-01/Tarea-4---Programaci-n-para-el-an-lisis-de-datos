@@ -184,3 +184,171 @@ with tab_exploracion:
         use_container_width=True
     )
 
+# --------------------------------------------------
+# PESTAÑA 2: VISUALIZACIONES
+# --------------------------------------------------
+
+with tab_visualizaciones:
+
+    st.header("Visualizaciones del análisis exploratorio")
+
+    st.markdown("""
+    Los siguientes gráficos permiten identificar patrones en la
+    distribución de los empleados, sus ingresos y el abandono laboral.
+    Las visualizaciones se actualizan según los filtros seleccionados.
+    """)
+
+    if df_filtrado.empty:
+        st.warning("No hay registros disponibles para los filtros seleccionados.")
+
+    else:
+
+        # 1. Distribución de empleados por departamento
+        st.subheader("1. Distribución de empleados por departamento")
+
+        fig, ax = plt.subplots(figsize=(8, 4))
+
+        sns.countplot(
+            data=df_filtrado,
+            x="Department",
+            color="#E75480",
+            ax=ax
+        )
+
+        ax.set_title("Distribución de empleados por departamento")
+        ax.set_xlabel("Departamento")
+        ax.set_ylabel("Número de empleados")
+        plt.tight_layout()
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+        # 2. Proporción de empleados según abandono laboral
+        st.subheader("2. Proporción de empleados según abandono laboral")
+
+        conteo = df_filtrado["Attrition"].value_counts()
+
+        fig, ax = plt.subplots(figsize=(6, 5))
+
+        ax.pie(
+            conteo,
+            labels=conteo.index,
+            autopct="%1.1f%%",
+            colors=["#E75480", "#F7A1C4"],
+            startangle=90
+        )
+
+        ax.set_title("Proporción de empleados según abandono laboral")
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+        # 3. Distribución de ingresos mensuales
+        st.subheader("3. Distribución de los ingresos mensuales")
+
+        fig, ax = plt.subplots(figsize=(8, 4))
+
+        sns.boxplot(
+            data=df_filtrado,
+            y="MonthlyIncome",
+            color="#E75480",
+            ax=ax
+        )
+
+        ax.set_title("Distribución de los ingresos mensuales")
+        ax.set_ylabel("Ingreso mensual")
+        plt.tight_layout()
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+        # 4. Relación entre nivel del cargo e ingreso mensual
+        st.subheader("4. Nivel del cargo e ingreso mensual")
+
+        fig, ax = plt.subplots(figsize=(8, 4))
+
+        sns.scatterplot(
+            data=df_filtrado,
+            x="JobLevel",
+            y="MonthlyIncome",
+            color="#D94683",
+            alpha=0.6,
+            ax=ax
+        )
+
+        ax.set_title("Relación entre nivel del cargo e ingreso mensual")
+        ax.set_xlabel("Nivel del cargo")
+        ax.set_ylabel("Ingreso mensual")
+        plt.tight_layout()
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+        # 5. Abandono laboral según departamento
+        st.subheader("5. Abandono laboral según departamento")
+
+        fig, ax = plt.subplots(figsize=(8, 4))
+
+        sns.countplot(
+            data=df_filtrado,
+            x="Department",
+            hue="Attrition",
+            palette=["#F7A1C4", "#B83280"],
+            ax=ax
+        )
+
+        ax.set_title("Abandono laboral según departamento")
+        ax.set_xlabel("Departamento")
+        ax.set_ylabel("Cantidad de empleados")
+        ax.legend(title="Rotación")
+        plt.tight_layout()
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+        # 6. Matriz de correlación
+        st.subheader("6. Matriz de correlación de variables numéricas")
+
+        columnas_excluir = [
+            "EmployeeNumber",
+            "EmployeeCount",
+            "StandardHours"
+        ]
+
+        df_correlacion = df_filtrado.select_dtypes(
+            include="number"
+        ).drop(
+            columns=columnas_excluir,
+            errors="ignore"
+        )
+
+        matriz_heatmap = df_correlacion.corr()
+
+        fig, ax = plt.subplots(figsize=(13, 9))
+
+        sns.heatmap(
+            matriz_heatmap,
+            annot=True,
+            fmt=".2f",
+            cmap="RdPu",
+            center=0,
+            vmin=-1,
+            vmax=1,
+            linewidths=0.5,
+            linecolor="white",
+            annot_kws={"size": 7},
+            cbar_kws={"label": "Coeficiente de correlación"},
+            ax=ax
+        )
+
+        ax.set_title(
+            "Matriz de correlación de variables numéricas",
+            color="#AD1457",
+            fontweight="bold"
+        )
+
+        plt.tight_layout()
+
+        st.pyplot(fig)
+        plt.close(fig)
+
