@@ -192,18 +192,6 @@ tab_exploracion, tab_visualizaciones, tab_validacion, tab_hallazgos = st.tabs([
     "Hallazgos"
 ])
 
-# --------------------------------------------------
-# PESTAÑA 1: EXPLORACIÓN DE DATOS
-# --------------------------------------------------
-
-with tab_exploracion:
-
-    st.header("Exploración de los datos")
-
-    st.markdown("""
-    En esta sección se presenta una vista general de los registros
-    de empleados, considerando los filtros seleccionados.
-    """)
 
    # --------------------------------------------------
 # PESTAÑA 1: EXPLORACIÓN DE DATOS
