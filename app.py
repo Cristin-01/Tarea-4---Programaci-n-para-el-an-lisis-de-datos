@@ -1277,11 +1277,34 @@ with tab_hallazgos:
         directa de la salida de un empleado.
         """)
 
+        st.markdown("#### Relación entre el nivel del cargo y los ingresos mensuales")
+
+        st.markdown("""
+        Los resultados muestran que los empleados que ocupan cargos de
+        mayor nivel generalmente reciben ingresos mensuales más altos.
+        Esta relación es muy marcada, lo que indica que el nivel del cargo
+        está estrechamente relacionado con la remuneración.
+
+        Para la empresa, este resultado permite revisar si los salarios
+        corresponden con el nivel de responsabilidad de cada puesto y
+        analizar cómo se distribuyen los ingresos entre los empleados.
+        También puede servir para comparar las condiciones salariales de
+        quienes permanecen en la organización con las de quienes se retiran,
+        e identificar posibles aspectos que requieran atención.
+
+        Es importante aclarar que esta relación no significa que el nivel
+        del cargo determine por sí solo los ingresos ni explica directamente
+        por qué un empleado decide retirarse. Por ello, debe analizarse
+        junto con otros factores laborales antes de tomar decisiones.
+        """)
+
     else:
         st.markdown(
             "No es posible interpretar los resultados porque no existen "
             "registros disponibles con la combinación actual de filtros."
         )
+
+   
 
     # --------------------------------------------------
     # 4. ¿QUÉ SE RECOMENDARÍA?
