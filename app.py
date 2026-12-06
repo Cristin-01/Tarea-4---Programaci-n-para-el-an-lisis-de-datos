@@ -825,41 +825,37 @@ with tab_validacion:
     )
 
 
-# --------------------------------------------------
-# PESTAÑA 4: HALLAZGOS Y NARRATIVA ANALÍTICA
-# --------------------------------------------------
 
 with tab_hallazgos:
 
-    st.header("Hallazgos y conclusiones del análisis")
+    st.header("Hallazgos del análisis")
 
-    # Cifras generales del dataset
-    total = len(df)
-    salidas = (df["Attrition"] == "Yes").sum()
-    activos = (df["Attrition"] == "No").sum()
-    porcentaje_salidas = (salidas / total) * 100
+    st.markdown("""
+    En esta sección se presentan los principales resultados del análisis
+    de rotación laboral. Las cifras, las visualizaciones y las
+    interpretaciones se actualizan según los filtros seleccionados.
+    """)
 
-    # Ingresos por grupo
-    ingreso_activos = df.loc[
-        df["Attrition"] == "No", "MonthlyIncome"
-    ].mean()
+    # --------------------------------------------------
+    # CÁLCULO DE RESULTADOS SEGÚN LOS FILTROS
+    # --------------------------------------------------
 
-    ingreso_salidas = df.loc[
-        df["Attrition"] == "Yes", "MonthlyIncome"
-    ].mean()
+    total_filtrado = len(df_filtrado)
 
-    diferencia_ingresos = ingreso_activos - ingreso_salidas
+    empleados_activos = (
+        df_filtrado["Attrition"] == "No"
+    ).sum()
 
-    # Antigüedad por grupo
-    antiguedad_activos = df.loc[
-        df["Attrition"] == "No", "YearsAtCompany"
-    ].mean()
+    empleados_salieron = (
+        df_filtrado["Attrition"] == "Yes"
+    ).sum()
 
-    antiguedad_salidas = df.loc[
-        df["Attrition"] == "Yes", "YearsAtCompany"
-    ].mean()
-
-    diferencia_antiguedad = antiguedad_activos - antiguedad_salidas
+    if total_filtrado > 0:
+        porcentaje_activos = empleados_activos / total_filtrado * 100
+        porcentaje_salidas = empleados_salieron / total_filtrado * 100
+    else:
+        porcentaje_activos = 0
+        porcentaje_salidas = 0
 
     # --------------------------------------------------
     # 1. ¿QUÉ ANALICÉ?
@@ -867,26 +863,17 @@ with tab_hallazgos:
 
     st.subheader("1. ¿Qué analicé?")
 
-    st.markdown(
-        f"""
-        Se analizó un conjunto de datos de recursos humanos
-        correspondiente al **IBM HR Analytics Employee Attrition
-        & Performance**, que contiene información de
-        **{total:,} empleados**.
+    st.markdown(f"""
+    Se analizó el conjunto de datos **IBM HR Analytics Employee Attrition
+    & Performance**, que contiene información sobre los empleados de una
+    organización, incluyendo características como edad, departamento,
+    ingresos mensuales, nivel del cargo y permanencia en la empresa.
 
-        Los registros incluyen características como la edad,
-        el departamento, el nivel del cargo, los ingresos
-        mensuales, la antigüedad en la empresa y el estado
-        laboral de cada trabajador.
-
-        El propósito fue comprender cómo se comporta la salida
-        de empleados e identificar diferencias entre quienes
-        permanecieron en la organización y quienes decidieron
-        retirarse.
-        """
-    )
-
-    st.divider()
+    Para este análisis se consideran **{total_filtrado:,} registros**
+    después de aplicar los filtros seleccionados. El propósito es
+    identificar características relacionadas con la permanencia o
+    salida de los colaboradores.
+    """)
 
     # --------------------------------------------------
     # 2. ¿QUÉ ENCONTRÉ?
@@ -894,75 +881,170 @@ with tab_hallazgos:
 
     st.subheader("2. ¿Qué encontré?")
 
-    st.markdown(
-        f"""
-        Se identificó que **{salidas:,} empleados** abandonaron
-        la organización, lo que representa el **{porcentaje_salidas:.2f}%**
-        del total analizado.
+    if total_filtrado > 0:
 
-        También se encontraron diferencias en los ingresos:
-        quienes permanecieron recibían en promedio
-        **${ingreso_activos:,.2f} mensuales**, mientras que
-        quienes se retiraron recibían **${ingreso_salidas:,.2f}**.
+        col1, col2, col3 = st.columns(3)
 
-        Por otra parte, los empleados que continuaron en la empresa
-        tenían una antigüedad promedio de **{antiguedad_activos:.2f} años**,
-        frente a **{antiguedad_salidas:.2f} años** de quienes
-        abandonaron la organización.
-        """
-    )
+        col1.metric(
+            "Empleados analizados",
+            f"{total_filtrado:,}"
+        )
 
-    # Primera visualización: cantidad de empleados
-    st.markdown("**Distribución de empleados según su permanencia**")
+        col2.metric(
+            "Permanecen en la empresa",
+            f"{empleados_activos:,}",
+            f"{porcentaje_activos:.2f}%"
+        )
 
-    conteo_rotacion = pd.Series({
-        "Permanecieron": activos,
-        "Se retiraron": salidas
-    })
+        col3.metric(
+            "Salieron de la empresa",
+            f"{empleados_salieron:,}",
+            f"{porcentaje_salidas:.2f}%"
+        )
 
-    fig, ax = plt.subplots(figsize=(7, 3))
+        # Gráfico 1: permanencia y salida
+        st.markdown("#### Permanencia y salida de empleados")
 
-    conteo_rotacion.plot(
-        kind="bar",
-        color=[PALETA["rosa_claro"], PALETA["fucsia"]],
-        ax=ax
-    )
+        fig, ax = plt.subplots(figsize=(8, 4))
 
-    ax.set_title("¿Cuántos empleados permanecieron y cuántos se retiraron?")
-    ax.set_xlabel("Situación de los empleados")
-    ax.set_ylabel("Cantidad de empleados")
-    ax.tick_params(axis="x", rotation=0)
+        categorias = ["Permanecen", "Salieron"]
+        cantidades = [empleados_activos, empleados_salieron]
 
-    plt.tight_layout()
-    st.pyplot(fig, use_container_width=True)
-    plt.close(fig)
+        barras = ax.bar(
+            categorias,
+            cantidades,
+            color=[PALETA["rosa_medio"], PALETA["fucsia"]]
+        )
 
-    # Segunda visualización: ingresos promedio
-    st.markdown("**Comparación de los ingresos mensuales promedio**")
+        ax.set_title("Situación laboral de los empleados")
+        ax.set_ylabel("Cantidad de empleados")
+        ax.set_xlabel("Situación laboral")
 
-    ingresos_comparacion = pd.Series({
-        "Permanecieron": ingreso_activos,
-        "Se retiraron": ingreso_salidas
-    })
+        ax.bar_label(barras, padding=3)
 
-    fig, ax = plt.subplots(figsize=(7, 3))
+        sns.despine()
+        plt.tight_layout()
 
-    ingresos_comparacion.plot(
-        kind="bar",
-        color=[PALETA["rosa_claro"], PALETA["fucsia"]],
-        ax=ax
-    )
+        st.pyplot(fig)
+        plt.close(fig)
 
-    ax.set_title("Ingreso mensual promedio según la permanencia")
-    ax.set_xlabel("Situación de los empleados")
-    ax.set_ylabel("Ingreso mensual")
-    ax.tick_params(axis="x", rotation=0)
+        # Gráfico 2: ingresos promedio
+        st.markdown("#### Ingreso mensual promedio según permanencia")
 
-    plt.tight_layout()
-    st.pyplot(fig, use_container_width=True)
-    plt.close(fig)
+        ingresos_por_grupo = (
+            df_filtrado.groupby("Attrition")["MonthlyIncome"]
+            .mean()
+            .reindex(["No", "Yes"])
+        )
 
-    st.divider()
+        ingresos_por_grupo = ingresos_por_grupo.dropna()
+
+        if not ingresos_por_grupo.empty:
+
+            etiquetas = {
+                "No": "Permanecen",
+                "Yes": "Salieron"
+            }
+
+            fig, ax = plt.subplots(figsize=(8, 4))
+
+            barras = ax.bar(
+                [etiquetas[x] for x in ingresos_por_grupo.index],
+                ingresos_por_grupo.values,
+                color=[PALETA["rosa_medio"], PALETA["fucsia"]][
+                    :len(ingresos_por_grupo)
+                ]
+            )
+
+            ax.set_title("Ingreso mensual promedio por situación laboral")
+            ax.set_ylabel("Ingreso mensual promedio")
+            ax.set_xlabel("Situación laboral")
+
+            ax.yaxis.set_major_formatter(
+                plt.FuncFormatter(lambda x, _: f"${x:,.0f}")
+            )
+
+            ax.bar_label(
+                barras,
+                labels=[f"${v:,.0f}" for v in ingresos_por_grupo.values],
+                padding=3
+            )
+
+            sns.despine()
+            plt.tight_layout()
+
+            st.pyplot(fig)
+            plt.close(fig)
+
+        # Interpretación dinámica de ingresos
+        if len(ingresos_por_grupo) == 2:
+
+            ingreso_activos = ingresos_por_grupo["No"]
+            ingreso_salidas = ingresos_por_grupo["Yes"]
+
+            if ingreso_activos > ingreso_salidas:
+                interpretacion_ingresos = (
+                    "En los registros analizados, los empleados que "
+                    "permanecen presentan un ingreso mensual promedio "
+                    "superior al de quienes salieron."
+                )
+            elif ingreso_activos < ingreso_salidas:
+                interpretacion_ingresos = (
+                    "En los registros analizados, los empleados que "
+                    "salieron presentan un ingreso mensual promedio "
+                    "superior al de quienes permanecen."
+                )
+            else:
+                interpretacion_ingresos = (
+                    "En los registros analizados, ambos grupos presentan "
+                    "el mismo ingreso mensual promedio."
+                )
+
+        elif len(ingresos_por_grupo) == 1:
+            grupo = ingresos_por_grupo.index[0]
+            interpretacion_ingresos = (
+                "Solo hay registros de uno de los dos grupos de situación "
+                "laboral, por lo que no es posible realizar una comparación "
+                "entre sus ingresos."
+            )
+        else:
+            interpretacion_ingresos = (
+                "No hay información suficiente para comparar los ingresos "
+                "mensuales de los grupos."
+            )
+
+        # Interpretación dinámica de permanencia
+        if empleados_salieron > empleados_activos:
+            interpretacion_rotacion = (
+                "En el grupo filtrado predominan los empleados que salieron "
+                "de la organización."
+            )
+        elif empleados_salieron < empleados_activos:
+            interpretacion_rotacion = (
+                "En el grupo filtrado predominan los empleados que "
+                "permanecen en la organización."
+            )
+        else:
+            interpretacion_rotacion = (
+                "En el grupo filtrado existe la misma cantidad de empleados "
+                "que permanecen y que salieron."
+            )
+
+        st.markdown("**Interpretación de los resultados:**")
+
+        st.markdown(
+            f"- {interpretacion_rotacion}"
+        )
+
+        st.markdown(
+            f"- {interpretacion_ingresos}"
+        )
+
+    else:
+        st.warning(
+            "No hay registros que coincidan con los filtros seleccionados. "
+            "Modifica los filtros para consultar los hallazgos."
+        )
 
     # --------------------------------------------------
     # 3. ¿QUÉ SIGNIFICA?
@@ -970,29 +1052,27 @@ with tab_hallazgos:
 
     st.subheader("3. ¿Qué significa?")
 
-    st.markdown(
-        f"""
-        Los resultados muestran que existen diferencias entre
-        las personas que permanecieron en la empresa y aquellas
-        que se retiraron.
+    if total_filtrado > 0:
 
-        En particular, quienes abandonaron la organización
-        recibían aproximadamente **${diferencia_ingresos:,.2f}
-        menos al mes** y habían trabajado allí alrededor de
-        **{diferencia_antiguedad:.2f} años menos** que quienes
-        continuaron vinculados.
+        st.markdown(f"""
+        Los resultados permiten observar cómo se comporta la permanencia
+        laboral dentro del grupo de empleados seleccionado. Actualmente,
+        el **{porcentaje_activos:.2f}%** permanece en la organización,
+        mientras que el **{porcentaje_salidas:.2f}%** corresponde a
+        colaboradores que salieron.
 
-        Esto significa que las condiciones salariales y la
-        experiencia de los trabajadores dentro de la organización
-        son aspectos importantes que merecen ser revisados
-        al estudiar la rotación laboral.
+        Estas diferencias permiten reconocer posibles patrones relacionados
+        con la rotación laboral y los ingresos mensuales. Sin embargo,
+        los resultados muestran asociaciones y diferencias entre grupos,
+        por lo que no permiten afirmar que una característica sea la causa
+        directa de la salida de un empleado.
+        """)
 
-        Sin embargo, estas diferencias no demuestran por sí solas
-        las razones por las que una persona decide retirarse.
-        """
-    )
-
-    st.divider()
+    else:
+        st.markdown(
+            "No es posible interpretar los resultados porque no existen "
+            "registros disponibles con la combinación actual de filtros."
+        )
 
     # --------------------------------------------------
     # 4. ¿QUÉ SE RECOMENDARÍA?
@@ -1000,47 +1080,50 @@ with tab_hallazgos:
 
     st.subheader("4. ¿Qué se recomendaría?")
 
-    st.markdown(
-        """
-        A partir de los resultados, se recomienda que la
-        organización revise las condiciones salariales y las
-        oportunidades de crecimiento profesional, especialmente
-        para los trabajadores que llevan menos tiempo vinculados.
+    if total_filtrado > 0:
 
-        También sería conveniente realizar un seguimiento a la
-        experiencia de los empleados durante sus primeros años,
-        identificar posibles dificultades en sus áreas de trabajo
-        y fortalecer las estrategias de acompañamiento y desarrollo
-        profesional.
+        if empleados_salieron > 0:
+            st.markdown("""
+            - Analizar las condiciones laborales de los empleados que
+              salieron para identificar posibles factores asociados con
+              la rotación.
+            """)
 
-        Finalmente, se recomienda complementar este análisis con
-        información sobre satisfacción laboral, clima organizacional
-        y motivos de retiro. De esta manera, la empresa podría
-        comprender mejor los factores asociados a la rotación
-        y tomar decisiones respaldadas por más información.
-        """
-    )
+        if empleados_activos > 0:
+            st.markdown("""
+            - Identificar las condiciones que favorecen la permanencia
+              de los colaboradores y fortalecer las prácticas que
+              contribuyen a su satisfacción.
+            """)
+
+        if empleados_salieron > empleados_activos:
+            st.markdown("""
+            - Priorizar la revisión de las estrategias de retención,
+              acompañamiento y desarrollo del talento humano en el grupo
+              analizado.
+            """)
+        else:
+            st.markdown("""
+            - Mantener el seguimiento de los indicadores de rotación
+              y evaluar periódicamente las condiciones laborales.
+            """)
+
+        st.markdown("""
+        - Complementar el análisis con información sobre satisfacción,
+          clima organizacional, oportunidades de crecimiento y motivos
+          de salida para comprender mejor el comportamiento de la rotación.
+        """)
+
+    else:
+        st.markdown(
+            "Selecciona filtros que permitan obtener registros para "
+            "generar recomendaciones basadas en los resultados."
+        )
 
     st.divider()
 
-    st.subheader("Conclusión general")
-
-    st.markdown(
-        """
-        El análisis permitió reconocer diferencias en los ingresos
-        y en el tiempo de permanencia entre los empleados que
-        continuaron trabajando en la organización y aquellos
-        que se retiraron.
-
-        Estos hallazgos ofrecen información útil para orientar
-        futuras revisiones de las condiciones laborales y las
-        estrategias de permanencia del personal. No obstante,
-        deben interpretarse como patrones observados en los datos,
-        y no como una demostración de las causas de la rotación.
-        """
-    )
-
     st.caption(
-        "Los resultados de esta sección corresponden al conjunto "
-        "completo de datos, sin aplicar los filtros de la barra lateral."
+        "Nota: Los hallazgos y las visualizaciones de esta sección "
+        "se calculan con los registros resultantes de los filtros "
+        "seleccionados en el panel lateral."
     )
