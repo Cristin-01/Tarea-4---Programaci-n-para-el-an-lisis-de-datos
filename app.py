@@ -543,24 +543,21 @@ with tab_visualizaciones:
     f"""
     **¿Qué podemos entender de este gráfico?**
 
-    Cada puntico representa a una persona que trabaja
-    en la empresa. En la parte de abajo vemos el nivel
-    de su cargo y en el lado izquierdo vemos cuánto
-    gana al mes.
+   st.markdown(
+    f"""
+    **¿Qué podemos entender de este gráfico?**
 
-    Al mirar los puntos podemos descubrir si las personas
-    que tienen cargos de mayor nivel también suelen recibir
-    salarios más altos.
+    Este gráfico compara la cantidad de empleados que permanecen
+    en la empresa con aquellos que se retiraron, según el departamento.
 
-    En este grupo encontramos que el valor calculado es
-    **{correlacion_cargo:.3f}**. Esto nos indica que,
-    en general, cuando aumenta el nivel del cargo,
-    también tienden a aumentar los ingresos.
+    En el grupo seleccionado, **{departamento_mas_salidas}**
+    es el departamento que presenta más salidas, con
+    **{numero_salidas} empleados**.
 
-    Esto no significa que todas las personas con el mismo
-    cargo ganen exactamente lo mismo, sino que existe
-    una tendencia general.
+    Esta información permite identificar en qué áreas se
+    concentran más retiros de trabajadores.
     """
+)
 )
 
             else:
@@ -769,6 +766,10 @@ with tab_validacion:
         "es, mayor es la evidencia de que los grupos presentan "
         "ingresos diferentes."
     )
+    st.caption(
+    "La prueba estadística se realiza sobre el conjunto completo "
+    "de datos para conservar la comparabilidad con el análisis anterior."
+)
 
     # Interpretación de los resultados
     st.subheader("¿Qué nos dicen estos resultados?")
@@ -1052,4 +1053,8 @@ with tab_hallazgos:
         de los trabajadores.
         """
     )
+    st.caption(
+    "Los hallazgos presentados corresponden al conjunto completo "
+    "de datos, sin aplicar los filtros de la barra lateral."
+)
 
