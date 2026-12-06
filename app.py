@@ -839,7 +839,7 @@ with tab_validacion:
             "sus ingresos. Modifica los filtros seleccionados."
         )
 
-    st.divider()
+     st.divider()
 
     # --------------------------------------------------
     # RESULTADOS DE LA COMPARACIÓN ESTADÍSTICA
@@ -852,25 +852,36 @@ with tab_validacion:
     También necesitamos comprobar si esa diferencia es
     estadísticamente significativa.
     """)
+
     st.markdown("#### Planteamiento de hipótesis")
 
-st.write(
-    "**Hipótesis nula (H₀):** Los ingresos mensuales promedio "
-    "de los empleados que permanecieron y de quienes se retiraron "
-    "son iguales."
-)
+    st.write(
+        "**Hipótesis nula (H₀):** Los ingresos mensuales promedio "
+        "de los empleados que permanecieron y de quienes se retiraron "
+        "son iguales."
+    )
 
-st.write(
-    "**Hipótesis alternativa (H₁):** Los ingresos mensuales promedio "
-    "de ambos grupos son diferentes."
-)
+    st.write(
+        "**Hipótesis alternativa (H₁):** Los ingresos mensuales promedio "
+        "de ambos grupos son diferentes."
+    )
 
-st.caption(
-    "Nivel de significancia: α = 0.05. "
-    "Se utiliza una prueba bilateral para comparar los promedios."
-)
+    st.caption(
+        "Nivel de significancia: α = 0.05. "
+        "Se utiliza una prueba bilateral para comparar los promedios."
+    )
 
     if cantidad_no >= 2 and cantidad_si >= 2:
+
+        # Realizar la prueba t de Welch
+        resultado_t = stats.ttest_ind(
+            ingresos_no,
+            ingresos_si,
+            equal_var=False
+        )
+
+        estadistico_t = resultado_t.statistic
+        valor_p = resultado_t.pvalue
 
         # Realizar la prueba t de Welch
         resultado_t = stats.ttest_ind(
