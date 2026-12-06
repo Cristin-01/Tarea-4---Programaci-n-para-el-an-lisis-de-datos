@@ -724,8 +724,6 @@ with tab_visualizaciones:
                 )
 
 
-
-
 # --------------------------------------------------
 # PESTAÑA 3: COMPARACIÓN DE INGRESOS
 # --------------------------------------------------
@@ -783,7 +781,9 @@ with tab_validacion:
     # Comparación de ingresos
     if cantidad_no > 0 and cantidad_si > 0:
 
-        diferencia_ingresos = abs(ingreso_activos - ingreso_salidas)
+        diferencia_ingresos = abs(
+            ingreso_activos - ingreso_salidas
+        )
 
         st.info(
             f"""
@@ -889,37 +889,29 @@ with tab_validacion:
         estadistico_t = resultado_t.statistic
         valor_p = resultado_t.pvalue
 
-        # Presentar información comprensible
+        # Presentar resultados numéricos de la comparación
         st.markdown("#### Resultado de la comparación")
 
         col1, col2 = st.columns(2)
 
         col1.metric(
             "Diferencia entre los ingresos",
-            f"${abs(ingreso_activos - ingreso_salidas):,.2f}"
+            f"${diferencia_ingresos:,.2f}"
         )
 
-        if np.isfinite(valor_p):
-
-            resultado_comprobacion = (
-                "Se identificó una diferencia"
-                if valor_p < 0.05
-                else "No hay pruebas suficientes"
-            )
-
-        else:
-
-            resultado_comprobacion = "No disponible"
-
         col2.metric(
-            "Resultado de la comprobación",
-            resultado_comprobacion
+            "Valor de la comprobación",
+            f"{valor_p:.4e}" if np.isfinite(valor_p)
+            else "No disponible"
         )
 
         st.caption(
             "La primera cifra muestra cuánto se diferencian los "
-            "ingresos promedio. La segunda resume lo que encontramos "
-            "al revisar si esa diferencia tiene suficiente respaldo."
+            "ingresos promedio. La segunda es un indicador que "
+            "permite evaluar si esa diferencia podría explicarse "
+            "por variaciones normales en los datos. Cuanto menor "
+            "sea este valor, mayor respaldo existe para considerar "
+            "que los ingresos promedio de ambos grupos son diferentes."
         )
 
         # Interpretación de los resultados
@@ -1040,6 +1032,10 @@ with tab_validacion:
         "los registros que cumplen los filtros seleccionados "
         "en el panel lateral."
     )
+
+
+
+
 
 
 
