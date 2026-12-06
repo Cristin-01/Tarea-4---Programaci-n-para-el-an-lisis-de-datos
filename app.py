@@ -533,28 +533,27 @@ with tab_visualizaciones:
                 ["Department"]
                 .value_counts()
             )
+        if not salidas_departamento.empty:
 
-            if not salidas_departamento.empty:
+            departamento_mas_salidas = salidas_departamento.idxmax()
+           b numero_salidas = salidas_departamento.max()
 
-                departamento_mas_salidas = salidas_departamento.idxmax()
-                numero_salidas = salidas_departamento.max()
+                st.markdown(
+                 f"""
+                **¿Qué podemos entender de este gráfico?**
 
-               st.markdown(
-    f"""
-    **¿Qué podemos entender de este gráfico?**
+                    Este gráfico compara la cantidad de empleados que permanecen
+                    en la empresa con aquellos que se retiraron, según el departamento.
 
-    Este gráfico compara la cantidad de empleados que permanecen
-    en la empresa con aquellos que se retiraron, según el departamento.
+                    En el grupo seleccionado, **{departamento_mas_salidas}**
+                    es el departamento que presenta más salidas, con
+                    **{numero_salidas} empleados**.
 
-    En el grupo seleccionado, **{departamento_mas_salidas}**
-    es el departamento que presenta más salidas, con
-    **{numero_salidas} empleados**.
-
-    Esta información permite identificar en qué áreas se
-    concentran más retiros de trabajadores.
-    """
-)
-
+                    Esta información permite identificar en qué áreas se
+                concentran más retiros de trabajadores.
+                    """
+        )
+    
             else:
 
                 st.markdown(
