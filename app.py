@@ -131,3 +131,56 @@ st.sidebar.divider()
 st.sidebar.write(f"Registros encontrados: **{len(df_filtrado)}**")
 
 
+# --------------------------------------------------
+# ORGANIZACIÓN DEL DASHBOARD EN PESTAÑAS
+# --------------------------------------------------
+
+tab_exploracion, tab_visualizaciones, tab_validacion, tab_hallazgos = st.tabs([
+    "Exploración",
+    "Visualizaciones",
+    "Validación estadística",
+    "Hallazgos"
+])
+
+# --------------------------------------------------
+# PESTAÑA 1: EXPLORACIÓN DE DATOS
+# --------------------------------------------------
+
+with tab_exploracion:
+
+    st.header("Exploración de los datos")
+
+    st.markdown("""
+    En esta sección se presenta una vista general de los registros
+    de empleados, considerando los filtros seleccionados.
+    """)
+
+    # Dimensiones de los datos
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Registros", f"{len(df_filtrado):,}")
+    col2.metric("Variables", f"{df_filtrado.shape[1]}")
+    col3.metric(
+        "Departamentos",
+        f"{df_filtrado['Department'].nunique()}"
+        if not df_filtrado.empty else "0"
+    )
+
+    st.subheader("Vista previa del dataset")
+
+    st.dataframe(
+        df_filtrado.head(20),
+        use_container_width=True
+    )
+
+    st.subheader("Estadísticas descriptivas")
+
+    columnas_numericas = df_filtrado.select_dtypes(
+        include="number"
+    ).columns
+
+    st.dataframe(
+        df_filtrado[columnas_numericas].describe().round(2),
+        use_container_width=True
+    )
+
